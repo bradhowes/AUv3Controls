@@ -9,7 +9,7 @@ struct ValueEditorInfoTests {
 
   @Test
   func isValidDecimalSign() {
-    let vei = ValueEditorInfo(id: 1, displayName: "Foo", value: "0.0", theme: .init(), decimalAllowed: .allowed, signAllowed: .allowed)
+    let vei = ValueEditorInfo(id: 1, displayName: "Foo", value: "0.0", theme: .init(), decimalAllowed: .allowed, signAllowed: .allowed, locale: .testing)
     #expect(vei.isValid(""))
     #expect(vei.isValid("+"))
     #expect(vei.isValid("+1"))
@@ -25,7 +25,7 @@ struct ValueEditorInfoTests {
 
   @Test
   func isValidNoDecimalSign() {
-    let vei = ValueEditorInfo(id: 1, displayName: "Foo", value: "0.0", theme: .init(), decimalAllowed: .none, signAllowed: .allowed)
+    let vei = ValueEditorInfo(id: 1, displayName: "Foo", value: "0.0", theme: .init(), decimalAllowed: .none, signAllowed: .allowed, locale: .testing)
     #expect(vei.isValid(""))
     #expect(vei.isValid("+"))
     #expect(vei.isValid("+1"))
@@ -39,7 +39,7 @@ struct ValueEditorInfoTests {
 
   @Test
   func isValidNoDecimalNoSign() {
-    let vei = ValueEditorInfo(id: 1, displayName: "Foo", value: "0.0", theme: .init(), decimalAllowed: .none, signAllowed: .none)
+    let vei = ValueEditorInfo(id: 1, displayName: "Foo", value: "0.0", theme: .init(), decimalAllowed: .none, signAllowed: .none, locale: .testing)
     #expect(vei.isValid(""))
     #expect(vei.isValid("1"))
     #expect(vei.isValid("12"))
@@ -63,7 +63,7 @@ struct ValueEditorInfoTests {
 
   @Test
   func sharedKey() {
-    @Shared(.valueEditorInfo) var vei = .init(id: 1, displayName: "Foo", value: "0.0", theme: .init(), decimalAllowed: .allowed, signAllowed: .allowed)
+    @Shared(.valueEditorInfo) var vei = .init(id: 1, displayName: "Foo", value: "0.0", theme: .init(), decimalAllowed: .allowed, signAllowed: .allowed, locale: .testing)
     #expect(vei?.isValid("-1.23") == true)
   }
 }

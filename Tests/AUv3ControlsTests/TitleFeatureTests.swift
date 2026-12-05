@@ -17,14 +17,14 @@ private final class Context {
   let mainQueue = DispatchQueue.test
   let theme = Theme()
 
-  lazy var test = TestStore(initialState: .init(displayName: param.displayName, formatter: KnobValueFormatter.general(1...4))) {
+  lazy var test = TestStore(initialState: .init(displayName: param.displayName, formatter: KnobValueFormatter.general(1...4).locale(.testing))) {
     TitleFeature()
   } withDependencies: {
     $0.continuousClock = clock
     $0.mainQueue = mainQueue.eraseToAnyScheduler()
   }
 
-  lazy var live = Store(initialState: .init(displayName: param.displayName, formatter: KnobValueFormatter.general(1...4))) {
+  lazy var live = Store(initialState: .init(displayName: param.displayName, formatter: KnobValueFormatter.general(1...4).locale(.testing))) {
     TitleFeature()
   } withDependencies: {
     $0.continuousClock = ImmediateClock()
@@ -120,7 +120,7 @@ final class TitleFeatureTests: XCTestCase {
       store: Store(
         initialState: .init(
           displayName: ctx.param.displayName,
-          formatter: KnobValueFormatter.general(1...2)
+          formatter: KnobValueFormatter.general(1...2).locale(.testing)
         )
       ) {
         TitleFeature()

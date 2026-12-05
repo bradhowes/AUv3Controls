@@ -4,6 +4,11 @@ import XCTest
 
 @testable import AUv3Controls
 
+extension Locale {
+  /// Fixed locale for tests so that formatted values do not depend on the region setting of the test device.
+  static let testing = Locale(identifier: "en_US_POSIX")
+}
+
 public struct __SnapshotTestViewWrapper<Content: View>: View {
   let size: CGSize
   let content: Content

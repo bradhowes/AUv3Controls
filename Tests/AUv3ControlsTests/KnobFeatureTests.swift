@@ -17,7 +17,7 @@ private final class Context {
   let mainQueue = DispatchQueue.test
   let tree: AUParameterTree
 
-  lazy var test = TestStore(initialState: .init(parameter: param)) {
+  lazy var test = TestStore(initialState: .init(parameter: param, formatter: .for(param.unit).locale(.testing))) {
     KnobFeature() { [weak self] address in
       print(address)
       guard let self else { return }
@@ -29,7 +29,7 @@ private final class Context {
     $0.mainQueue = mainQueue.eraseToAnyScheduler()
   }
 
-  lazy var live = Store(initialState: .init(parameter: param)) {
+  lazy var live = Store(initialState: .init(parameter: param, formatter: .for(param.unit).locale(.testing))) {
     KnobFeature()
   } withDependencies: {
     $0.uuid = .incrementing
@@ -189,7 +189,8 @@ final class KnobFeatureTests: XCTestCase {
           value: "36",
           theme: ctx.theme,
           decimalAllowed: .allowed,
-          signAllowed: ctx.param.minValue < 0.0 ? .allowed : .none
+          signAllowed: ctx.param.minValue < 0.0 ? .allowed : .none,
+          locale: .testing
         )
       }
     }
@@ -230,7 +231,8 @@ final class KnobFeatureTests: XCTestCase {
           value: "36",
           theme: ctx.theme,
           decimalAllowed: .allowed,
-          signAllowed: ctx.param.minValue < 0.0 ? .allowed : .none
+          signAllowed: ctx.param.minValue < 0.0 ? .allowed : .none,
+          locale: .testing
         )
       }
     }

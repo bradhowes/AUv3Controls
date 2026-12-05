@@ -18,10 +18,26 @@ public struct KnobValueFormatter: Equatable, Sendable {
 
      - parameter significantDigits: number of significant digits to show
      - parameter suffix: the suffix to append to the formatted value
+     - parameter locale: the locale to use when formatting
      */
-    init(significantDigits: ClosedRange<Int>, suffix: String) {
-      self.formatter = .init().precision(.significantDigits(significantDigits))
+    init(significantDigits: ClosedRange<Int>, suffix: String, locale: Locale) {
+      self.formatter = .init(locale: locale).precision(.significantDigits(significantDigits))
       self.suffix = suffix
+    }
+
+    private init(formatter: FloatingPointFormatStyle<Double>, suffix: String) {
+      self.formatter = formatter
+      self.suffix = suffix
+    }
+
+    /**
+     Obtain a copy of this formatter that uses the given locale.
+
+     - parameter locale: the locale to use when formatting
+     - returns: new ``Formatter``
+     */
+    func locale(_ locale: Locale) -> Self {
+      .init(formatter: formatter.locale(locale), suffix: suffix)
     }
 
     /**
@@ -40,10 +56,20 @@ public struct KnobValueFormatter: Equatable, Sendable {
 
   let formatters: [Formatter]
   let proc: Proc
+  /// The locale used when formatting values for display and editing
+  public let locale: Locale
 
-  init(_ significantDigits: [ClosedRange<Int>] = [1...3], suffixes: [String] = [""], proc: Proc? = nil) {
-    let formatters: [Formatter] = zip(significantDigits, suffixes).map { .init(significantDigits: $0.0, suffix: $0.1) }
+  init(
+    _ significantDigits: [ClosedRange<Int>] = [1...3],
+    suffixes: [String] = [""],
+    locale: Locale = .autoupdatingCurrent,
+    proc: Proc? = nil
+  ) {
+    let formatters: [Formatter] = zip(significantDigits, suffixes).map {
+      .init(significantDigits: $0.0, suffix: $0.1, locale: locale)
+    }
     self.formatters = formatters
+    self.locale = locale
     if let proc {
       self.proc = proc
     } else {
@@ -51,6 +77,24 @@ public struct KnobValueFormatter: Equatable, Sendable {
         formatters[0].format(value, withSuffix: withSuffix)
       }
     }
+  }
+
+  private init(formatters: [Formatter], proc: @escaping Proc, locale: Locale) {
+    self.formatters = formatters
+    self.proc = proc
+    self.locale = locale
+  }
+
+  /**
+   Obtain a copy of this formatter that uses the given locale for formatting values. By default, formatters use
+   `Locale.autoupdatingCurrent`. Specifying a fixed locale is useful in tests so that formatted values do not depend
+   on the region setting of the device running them.
+
+   - parameter locale: the locale to use
+   - returns: new ``KnobValueFormatter``
+   */
+  public func locale(_ locale: Locale) -> Self {
+    .init(formatters: formatters.map { $0.locale(locale) }, proc: proc, locale: locale)
   }
 
   /**
@@ -68,10 +112,23 @@ public struct KnobValueFormatter: Equatable, Sendable {
    - returns: the textual representation
    */
   public func forEditing(_ value: Double) -> String {
-    FloatingPointFormatStyle<Double>()
+    FloatingPointFormatStyle<Double>(locale: locale)
       .grouping(.never)
       .precision(.significantDigits(1...6))
       .format(value)
+  }
+
+  /**
+   Parse text from the value editor into a value. The text must use the decimal separator of the formatter's locale.
+   Note that this does not use `FloatingPointParseStrategy` because it silently stops at an unexpected character
+   (for instance, "1.5" in a "fr_FR" locale parses as 1.0) whereas `Double(_:)` rejects the whole text.
+
+   - parameter text: the text to parse
+   - returns: the parsed value or nil if the text is not a valid number
+   */
+  public func parse(_ text: String) -> Double? {
+    let separator = locale.decimalSeparator ?? "."
+    return Double(separator == "." ? text : text.replacingOccurrences(of: separator, with: "."))
   }
 
   /**

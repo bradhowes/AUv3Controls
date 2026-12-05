@@ -43,7 +43,7 @@ private final class Context {
   lazy var floatStore = TestStore(
     initialState: KnobFeature.State(
       parameter: paramTree.parameter(withAddress: 2)!,
-      formatter: KnobValueFormatter.general(1...3)
+      formatter: KnobValueFormatter.general(1...3).locale(.testing)
     )
   ) {
     KnobFeature()

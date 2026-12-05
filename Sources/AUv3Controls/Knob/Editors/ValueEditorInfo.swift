@@ -62,15 +62,24 @@ public struct ValueEditorInfo: Equatable, Sendable {
    - parameter theme the theme being used for a parameter value
    - parameter decimalAllowed flag indicating if a decimal value can be entered
    - parameter signAllowed flag indicating if a "+" or "-" character can be entered as the first character of the value
+   - parameter locale the locale that determines the decimal separator
    */
-  public init(id: UInt64, displayName: String, value: String, theme: Theme, decimalAllowed: DecimalFlag, signAllowed: SignFlag) {
+  public init(
+    id: UInt64,
+    displayName: String,
+    value: String,
+    theme: Theme,
+    decimalAllowed: DecimalFlag,
+    signAllowed: SignFlag,
+    locale: Locale = .autoupdatingCurrent
+  ) {
     self.id = id
     self.displayName = displayName
     self.value = value
     self.theme = theme
     self.decimalAllowed = decimalAllowed
     self.signAllowed = signAllowed
-    self.decimalSeparator = decimalAllowed == .allowed ? (Locale.current.decimalSeparator ?? ".") : ""
+    self.decimalSeparator = decimalAllowed == .allowed ? (locale.decimalSeparator ?? ".") : ""
     self.validCharacters = "0123456789" + decimalSeparator
   }
 

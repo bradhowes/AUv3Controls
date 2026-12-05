@@ -65,7 +65,10 @@ public struct KnobFeature {
       self.formatter = formatter
 
       self.title = .init(displayName: parameter.displayName, formatter: formatter)
-      self.track = .init(normValueTransform: normValueTransform, norm: normValueTransform.valueToNorm(Double(parameter.value)))
+      self.track = .init(
+        normValueTransform: normValueTransform,
+        norm: normValueTransform.valueToNorm(Double(parameter.value))
+      )
     }
 
     /**
@@ -161,7 +164,7 @@ private extension KnobFeature {
     state.scrollToDestination = nil
     state.$valueEditorInfo.withLock { $0 = nil }
     if let value,
-       let editorValue = Double(value) {
+       let editorValue = state.formatter.parse(value) {
       let newValue = state.normValueTransform.normToValue(state.normValueTransform.valueToNorm(editorValue))
       return .merge(
         trackValueChanged(state: state, value: newValue, cause: .value),
@@ -226,7 +229,8 @@ private extension KnobFeature {
         value: state.formatter.forEditing(value),
         theme: theme,
         decimalAllowed: .allowed,
-        signAllowed: state.normValueTransform.minimumValue < 0.0 ? .allowed : .none
+        signAllowed: state.normValueTransform.minimumValue < 0.0 ? .allowed : .none,
+        locale: state.formatter.locale
       )
     }
     return .none
