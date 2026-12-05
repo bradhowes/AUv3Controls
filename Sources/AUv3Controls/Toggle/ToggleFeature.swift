@@ -44,9 +44,13 @@ public struct ToggleFeature {
     case valueChanged(AUValue)
   }
 
-  // Only used for unit tests
   private let notifyToggleValueChanged: ((AUParameterAddress) -> Void)?
 
+  /**
+   Intitialize instance.
+
+   - parameter notifyToggleValueChanged closure to invoke when the parameter value changes.
+   */
   public init(notifyToggleValueChanged: ((AUParameterAddress) -> Void)? = nil) {
     self.notifyToggleValueChanged = notifyToggleValueChanged
   }
