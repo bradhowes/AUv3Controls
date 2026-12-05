@@ -119,19 +119,15 @@ public struct KnobFeature {
     case valueChanged(Double)
   }
 
-  public init() {
-    self.notifyTrackValueChanged = nil
-  }
-
   // Only used for unit tests
   private let notifyTrackValueChanged: ((AUParameterAddress) -> Void)?
 
   /**
-   Intitialize instance (testing only)
+   Intitialize instance.
 
    - parameter parameterValueChanged closure to invoke when the parameter value changes.
    */
-  init(_ notifyTrackValueChanged: ((AUParameterAddress) -> Void)? = nil) {
+  public init(_ notifyTrackValueChanged: ((AUParameterAddress) -> Void)? = nil) {
     self.notifyTrackValueChanged = notifyTrackValueChanged
   }
 
