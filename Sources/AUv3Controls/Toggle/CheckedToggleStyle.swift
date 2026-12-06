@@ -16,6 +16,8 @@ public struct CheckedToggleStyle: ToggleStyle {
     } label: {
       HStack(spacing: 4) {
         Image(systemName: configuration.isOn ? theme.toggleOnIndicatorSystemName : theme.toggleOffIndicatorSystemName)
+          // .frame(width: 48, height: 48)
+          .font(theme.font)
           .foregroundColor(theme.controlForegroundColor)
           .accessibility(label: Text(configuration.isOn ? "Checked" : "Unchecked"))
           .animation(.smooth, value: configuration.isOn)
