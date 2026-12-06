@@ -34,6 +34,15 @@ public struct Theme: Sendable, Equatable {
   public var editorOKButtonColor: Color = .clear
   /// The font to use for any text components of the control
   public var font: Font = .callout
+
+  public var showKnobLabelWithValue: Bool
+
+  public var labelFont: Font = .headline
+  public var labelWeight: Font.Weight = .semibold
+
+  public var valueFont: Font = .callout
+  public var valueWeight: Font.Weight = .regular
+
   /// The indicator to use for a toggle control when the value is `true`
   public var toggleOnIndicatorSystemName: String = "circle.inset.filled"
   /// The indicator to use for a toggle control when the value is `false`
@@ -133,7 +142,8 @@ public struct Theme: Sendable, Equatable {
     controlIndicatorEndAngle: Angle = Angle(degrees: 320.0),
     font: Font = .callout,
     touchSensitivity: Double = 2.0,
-    maxChangeRegionWidthPercentage: Double = 0.1
+    maxChangeRegionWidthPercentage: Double = 0.1,
+    showKnobLabelWithValue: Bool = false
   ) {
     self.colorScheme = colorScheme
     self.bundle = bundle
@@ -145,6 +155,7 @@ public struct Theme: Sendable, Equatable {
     self.font = font
     self.touchSensitivity = touchSensitivity
     self.maxChangeRegionWidthPercentage = maxChangeRegionWidthPercentage
+    self.showKnobLabelWithValue = showKnobLabelWithValue
 
     self.controlIndicatorStartAngle = controlIndicatorStartAngle
     self.controlIndicatorEndAngle = controlIndicatorEndAngle

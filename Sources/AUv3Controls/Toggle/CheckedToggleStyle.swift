@@ -22,7 +22,8 @@ public struct CheckedToggleStyle: ToggleStyle {
           .accessibility(label: Text(configuration.isOn ? "Checked" : "Unchecked"))
           .animation(.smooth, value: configuration.isOn)
         configuration.label
-          .font(theme.font)
+          .font(theme.labelFont)
+          .fontWeight(theme.labelWeight)
           .foregroundStyle(theme.textColor)
           .animation(.smooth, value: configuration.isOn)
       }

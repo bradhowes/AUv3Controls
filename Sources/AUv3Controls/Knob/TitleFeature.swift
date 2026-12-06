@@ -91,6 +91,13 @@ public struct TitleView: View {
   @State private var minWidth: Double = .zero
   @State private var height: Double = .zero
 
+  private var displayNameFont: Font {
+    store.showingValue ? .footnote : theme.labelFont
+  }
+  private var displayNameWeight: Font.Weight {
+    store.showingValue ? .regular : theme.labelWeight
+  }
+
   public init(store: StoreOf<TitleFeature>) {
     self.store = store
   }
@@ -99,9 +106,13 @@ public struct TitleView: View {
     ZStack {
       Text(store.displayName)
         .offset(y: store.showingValue ? -height : 0.0)
+        .font(displayNameFont)
+        .fontWeight(displayNameWeight)
       Text(store.formattedValue ?? "")
         .offset(y: !store.showingValue ? -height : 0.0)
         .transition(.move(edge: store.showingValue ? .top : .bottom))
+        .font(theme.valueFont)
+        .fontWeight(theme.valueWeight)
     }
     .onGeometryChange(for: CGSize.self) {
       $0.size
@@ -109,7 +120,6 @@ public struct TitleView: View {
       self.minWidth = max(self.minWidth, $0.width)
       self.height = $0.height
     }
-    .font(theme.font)
     .foregroundColor(theme.textColor)
     .frame(minWidth: minWidth)
     .contentShape(Rectangle())
@@ -130,7 +140,8 @@ struct TitleViewPreview: PreviewProvider {
   static let param = AUParameterTree.createParameter(withIdentifier: "RELEASE", name: "Release", address: 1,
                                                      min: 0.0, max: 100.0, unit: .generic, unitName: nil,
                                                      valueStrings: nil, dependentParameters: nil)
-  static let theme = Theme()
+  static let theme = Theme(showKnobLabelWithValue: false)
+
   @State static var store = Store(initialState: TitleFeature.State(
     displayName: param.displayName,
     formatter: KnobValueFormatter.duration(2...2)
@@ -145,6 +156,7 @@ struct TitleViewPreview: PreviewProvider {
         .task { store.send(.valueChanged(1.24), animation: .linear) }
     }
     .knobValueEditor()
+    .auv3ControlsTheme(theme)
   }
 }
 
