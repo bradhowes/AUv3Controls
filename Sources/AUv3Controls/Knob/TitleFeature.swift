@@ -89,6 +89,7 @@ public struct TitleView: View {
   @Environment(\.isEnabled) private var enabled
   @Environment(\.auv3ControlsTheme) private var theme
   @State private var minWidth: Double = .zero
+  @State private var height: Double = .zero
 
   public init(store: StoreOf<TitleFeature>) {
     self.store = store
@@ -96,24 +97,23 @@ public struct TitleView: View {
 
   public var body: some View {
     ZStack {
-      if store.showingValue {
-        Text(store.formattedValue ?? "")
-          .transition(.move(edge: store.showingValue ? .top : .bottom))
-      } else {
-        Text(store.displayName)
-          .transition(.move(edge: store.showingValue ? .top : .bottom))
-      }
+      Text(store.displayName)
+        .offset(y: store.showingValue ? -height : 0.0)
+      Text(store.formattedValue ?? "")
+        .offset(y: !store.showingValue ? -height : 0.0)
+        .transition(.move(edge: store.showingValue ? .top : .bottom))
     }
-    .onGeometryChange(for: Double.self) {
-      $0.size.width
+    .onGeometryChange(for: CGSize.self) {
+      $0.size
     } action: {
-      self.minWidth = max(self.minWidth, $0)
+      self.minWidth = max(self.minWidth, $0.width)
+      self.height = $0.height
     }
     .font(theme.font)
     .foregroundColor(theme.textColor)
     .frame(minWidth: minWidth)
     .contentShape(Rectangle())
-    .clipped(antialiased: true)
+     // .clipped(antialiased: true)
     .animation(.smooth, value: store.showingValue)
     .animation(.smooth, value: store.formattedValue)
     .onTapGesture(count: 1) {

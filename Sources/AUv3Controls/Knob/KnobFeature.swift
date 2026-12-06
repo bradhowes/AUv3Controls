@@ -332,7 +332,7 @@ struct KnobViewPreview: PreviewProvider {
     init() {
       let param = AUParameterTree.createParameter(
         withIdentifier: "RELEASE",
-        name: "Release",
+        name: "Abc",
         address: 1,
         min: 0.0,
         max: 100.0,
