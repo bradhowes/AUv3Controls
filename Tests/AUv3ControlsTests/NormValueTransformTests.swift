@@ -1,36 +1,30 @@
 import SwiftUI
-import XCTest
+import Testing
 
 @testable import AUv3Controls
 
-final class NormValueTransformTests: XCTestCase {
+struct NormValueTransformTests {
 
-  func testValueToNormTransformLinear() {
-    let nvt = NormValueTransform(minimumValue: 0.0, maximumValue: 4.0, logScale: false)
-    XCTAssertEqual(0.0, nvt.valueToNorm(0.0), accuracy: 0.0001)
-    XCTAssertEqual(0.05, nvt.valueToNorm(0.2), accuracy: 0.0001)
-    XCTAssertEqual(0.5, nvt.valueToNorm(2.0), accuracy: 0.0001)
-    XCTAssertEqual(1.0, nvt.valueToNorm(4.0), accuracy: 0.0001)
+  let linear = NormValueTransform(minimumValue: 0.0, maximumValue: 4.0, logScale: false)
+  let log = NormValueTransform(minimumValue: 0.0, maximumValue: 4.0, logScale: true)
+
+  @Test(arguments: [(0.0, 0.0), (0.2, 0.05), (2.0, 0.5), (4.0, 1.0)])
+  func valueToNormTransformLinear(value: Double, norm: Double) {
+    #expect(abs(linear.valueToNorm(value) - norm) <= 0.0001)
   }
 
-  func testValueToNormTransformLog() {
-    let nvt = NormValueTransform(minimumValue: 0.0, maximumValue: 4.0, logScale: true)
-    XCTAssertEqual(0.0, nvt.valueToNorm(0.0), accuracy: 0.0001)
-    XCTAssertEqual(0.7403626894942439, nvt.valueToNorm(2.0), accuracy: 0.0001)
-    XCTAssertEqual(1.0, nvt.valueToNorm(4.0), accuracy: 0.0001)
+  @Test(arguments: [(0.0, 0.0), (2.0, 0.7403626894942439), (4.0, 1.0)])
+  func valueToNormTransformLog(value: Double, norm: Double) {
+    #expect(abs(log.valueToNorm(value) - norm) <= 0.0001)
   }
 
-  func testNormToValueTransformLinear() {
-    let nvt = NormValueTransform(minimumValue: 0.0, maximumValue: 4.0, logScale: false)
-    XCTAssertEqual(0.0, nvt.normToValue(0.0), accuracy: 0.0001)
-    XCTAssertEqual(2.0, nvt.normToValue(0.5), accuracy: 0.0001)
-    XCTAssertEqual(4.0, nvt.normToValue(1.0), accuracy: 0.0001)
+  @Test(arguments: [(0.0, 0.0), (0.5, 2.0), (1.0, 4.0)])
+  func normToValueTransformLinear(norm: Double, value: Double) {
+    #expect(abs(linear.normToValue(norm) - value) <= 0.0001)
   }
 
-  func testNormToValueTransformLog() {
-    let nvt = NormValueTransform(minimumValue: 0.0, maximumValue: 4.0, logScale: true)
-    XCTAssertEqual(0.0, nvt.normToValue(0.0), accuracy: 0.0001)
-    XCTAssertEqual(0.9610122934081686, nvt.normToValue(0.5), accuracy: 0.0001)
-    XCTAssertEqual(4.0, nvt.normToValue(1.0), accuracy: 0.0001)
+  @Test(arguments: [(0.0, 0.0), (0.5, 0.9610122934081686), (1.0, 4.0)])
+  func normToValueTransformLog(norm: Double, value: Double) {
+    #expect(abs(log.normToValue(norm) - value) <= 0.0001)
   }
 }

@@ -1,9 +1,10 @@
 import AVFoundation
 import Clocks
 import ComposableArchitecture
+import DependenciesTestSupport
 import SnapshotTesting
 import SwiftUI
-import XCTest
+import Testing
 
 @testable import AUv3Controls
 
@@ -45,16 +46,17 @@ private final class Context {
   init() {}
 }
 
-final class TitleFeatureTests: XCTestCase {
+@Suite(.dependencies)
+struct TitleFeatureTests {
 
   @MainActor
-  func testInit() {
+  @Test func initialization() {
     let ctx = Context()
-    XCTAssertEqual(ctx.test.state.formattedValue, "")
+    #expect(ctx.test.state.formattedValue == "")
   }
 
   @MainActor
-  func testValueChanged() async {
+  @Test func valueChanged() async {
     let ctx = Context()
     await ctx.test.send(.valueChanged(12.34)) { state in
       state.value = 12.34
@@ -69,7 +71,7 @@ final class TitleFeatureTests: XCTestCase {
   }
 
   @MainActor
-  func testValueChangedMultipleTimes() async {
+  @Test func valueChangedMultipleTimes() async {
     let ctx = Context()
     await ctx.test.send(.valueChanged(12.34)) { state in
       state.value = 12.34
@@ -91,7 +93,7 @@ final class TitleFeatureTests: XCTestCase {
   }
 
   @MainActor
-  func testStoppedShowingValue() async {
+  @Test func stoppedShowingValue() async {
     let ctx = Context()
     await ctx.test.send(.valueChanged(12.34)) { state in
       state.value = 12.34
@@ -105,7 +107,7 @@ final class TitleFeatureTests: XCTestCase {
   }
 
   @MainActor
-  func testTapped() async {
+  @Test func tapped() async {
 
     let ctx = Context()
     await ctx.test.send(.valueChanged(12.34)) { state in
@@ -119,7 +121,7 @@ final class TitleFeatureTests: XCTestCase {
   }
 
   @MainActor
-  func testNormalRendering() async throws {
+  @Test func normalRendering() async throws {
     let ctx = Context()
 
     struct MyView: SwiftUI.View {
@@ -141,13 +143,13 @@ final class TitleFeatureTests: XCTestCase {
         TitleFeature()
       }
     )
-    try withSnapshotTesting(record: .failed) {
-      try assertSnapshot(matching: view)
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(matching: view)
     }
   }
   
   @MainActor
-  func testShowingValue() async throws {
+  @Test func showingValue() async throws {
     let ctx = Context()
     struct MyView: SwiftUI.View {
       @State var store: StoreOf<TitleFeature>
@@ -161,17 +163,17 @@ final class TitleFeatureTests: XCTestCase {
 
     await view.store.send(TitleFeature.Action.valueChanged(12.34)).finish()
 
-    try withSnapshotTesting(record: .failed) {
-      try assertSnapshot(matching: view)
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(matching: view)
     }
   }
 
   @MainActor
-  func testPreview() async throws {
-    try withDependencies { $0 = .live } operation: {
+  @Test func preview() async throws {
+    withDependencies { $0 = .live } operation: {
       let view = TitleViewPreview.previews
-      try withSnapshotTesting(record: .failed) {
-        try assertSnapshot(matching: view)
+      withSnapshotTesting(record: .failed) {
+        assertSnapshot(matching: view)
       }
     }
   }

@@ -1,26 +1,28 @@
 import AVFoundation
 import Clocks
 import ComposableArchitecture
+import DependenciesTestSupport
 import SnapshotTesting
 import SwiftUI
-import XCTest
+import Testing
 
 @testable import AUv3Controls
 
-final class DemoPreviewTests: XCTestCase {
+@Suite(.dependencies)
+struct DemoPreviewTests {
 
   @MainActor
-  func testDualityPreview() async throws {
-    try withDependencies { $0 = .live } operation: {
+  @Test func dualityPreview() async throws {
+    withDependencies { $0 = .live } operation: {
       let view = DualityViewPreview.previews
-      try withSnapshotTesting(record: .failed) {
-        try assertSnapshot(matching: view, size: CGSize(width: 400, height: 800))
+      withSnapshotTesting(record: .failed) {
+        assertSnapshot(matching: view, size: CGSize(width: 400, height: 800))
       }
     }
   }
 
   @MainActor
-  func testDualityPreviewWithEditor() async throws {
+  @Test func dualityPreviewWithEditor() async throws {
     @Shared(.valueEditorInfo) var valueEditorInfo
     $valueEditorInfo.withLock {
       $0 = ValueEditorInfo(
@@ -32,20 +34,20 @@ final class DemoPreviewTests: XCTestCase {
       )
     }
 
-    try withDependencies { $0 = .live } operation: {
+    withDependencies { $0 = .live } operation: {
       let view = DualityViewPreview.previews
-      try withSnapshotTesting(record: .failed) {
-        try assertSnapshot(matching: view, size: CGSize(width: 400, height: 800))
+      withSnapshotTesting(record: .failed) {
+        assertSnapshot(matching: view, size: CGSize(width: 400, height: 800))
       }
     }
   }
 
   @MainActor
-  func testEnvelopePreview() async throws {
-    try withDependencies { $0 = .live } operation: {
+  @Test func envelopePreview() async throws {
+    withDependencies { $0 = .live } operation: {
       let view = EnvelopeViewPreview.previews
-      try withSnapshotTesting(record: .failed) {
-        try assertSnapshot(matching: view, size: CGSize(width: 800, height: 400))
+      withSnapshotTesting(record: .failed) {
+        assertSnapshot(matching: view, size: CGSize(width: 800, height: 400))
       }
     }
   }

@@ -1,9 +1,10 @@
 import AVFoundation
 import Clocks
 import ComposableArchitecture
+import DependenciesTestSupport
 import SnapshotTesting
 import SwiftUI
-import XCTest
+import Testing
 
 @testable import AUv3Controls
 
@@ -45,15 +46,16 @@ private final class Context {
   }
 }
 
-final class KnobFeatureTests: XCTestCase {
+@Suite(.dependencies)
+struct KnobFeatureTests {
 
   @MainActor
-  func testValueChanged() async {
+  @Test func valueChanged() async {
     let ctx = Context()
     await ctx.test.send(.track(.dragChanged(0.36))) { state in
       state.track.norm = 0.3600000000000
     }
-    XCTAssertEqual(ctx.test.state.value, 36.0)
+    #expect(ctx.test.state.value == 36.0)
 
     await ctx.test.receive(.title(.valueChanged(36))) {
       $0.title.value = 36
@@ -77,16 +79,16 @@ final class KnobFeatureTests: XCTestCase {
     await ctx.test.receive(.title(.valueDisplayTimerFired)) { state in
       state.title.formattedValue = ""
     }
-    XCTAssertEqual(ctx.changed[1], 2)
+    #expect(ctx.changed[1] == 2)
   }
 
   @MainActor
-  func testValueChangedSilently() async {
+  @Test func valueChangedSilently() async {
     let ctx = Context()
     await ctx.test.send(.track(.dragChanged(0.36))) { state in
       state.track.norm = 0.3600000000000
     }
-    XCTAssertEqual(ctx.test.state.value, 36.0)
+    #expect(ctx.test.state.value == 36.0)
 
     await ctx.test.receive(.title(.valueChanged(36))) {
       $0.title.value = 36
@@ -115,16 +117,16 @@ final class KnobFeatureTests: XCTestCase {
     await ctx.test.receive(.title(.valueDisplayTimerFired)) { state in
       state.title.formattedValue = ""
     }
-    XCTAssertEqual(ctx.changed[1], 2)
+    #expect(ctx.changed[1] == 2)
   }
 
   @MainActor
-  func testDragChanged() async {
+  @Test func dragChanged() async {
     let ctx = Context()
     await ctx.test.send(.track(.dragChanged(0.18))) { state in
       state.track.norm = 0.18
     }
-    XCTAssertEqual(ctx.test.state.value, 18.0)
+    #expect(ctx.test.state.value == 18.0)
 
     await ctx.test.receive(.title(.valueChanged(18))) {
       $0.title.value = 18
@@ -139,13 +141,13 @@ final class KnobFeatureTests: XCTestCase {
   }
 
   @MainActor
-  func testDragEnded() async {
+  @Test func dragEnded() async {
     let ctx = Context()
     await ctx.test.send(.track(.dragChanged(0.18))) { state in
       state.track.norm = 0.180000000000000
     }
 
-    XCTAssertEqual(ctx.test.state.value, 18.0)
+    #expect(ctx.test.state.value == 18.0)
 
     await ctx.test.receive(.title(.valueChanged(18))) {
       $0.title.value = 18
@@ -168,13 +170,13 @@ final class KnobFeatureTests: XCTestCase {
   }
 
   @MainActor
-  func testShowEditor() async {
+  @Test func showEditor() async {
     let ctx = Context()
     await ctx.test.send(.track(.dragChanged(0.36))) { state in
       state.track.norm = 0.3600000000000000
     }
 
-    XCTAssertEqual(ctx.test.state.value, 36.0)
+    #expect(ctx.test.state.value == 36.0)
 
     await ctx.test.receive(.title(.valueChanged(36))) {
       $0.title.value = 36
@@ -201,11 +203,11 @@ final class KnobFeatureTests: XCTestCase {
 
     await ctx.mainQueue.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
-    XCTAssertEqual(ctx.changed[1], 1)
+    #expect(ctx.changed[1] == 1)
   }
 
   @MainActor
-  func testShowEditorViaDoubleTap() async {
+  @Test func showEditorViaDoubleTap() async {
     let ctx = Context()
 
     _ = await ctx.test.withExhaustivity(.off(showSkippedAssertions: false)) {
@@ -245,18 +247,18 @@ final class KnobFeatureTests: XCTestCase {
 
     await ctx.test.finish()
 
-    XCTAssertEqual(ctx.changed[1], 1)
+    #expect(ctx.changed[1] == 1)
   }
 
   @MainActor
-  func testLoneStopObservation() async {
+  @Test func loneStopObservation() async {
     let ctx = Context()
     await ctx.test.send(.stopValueObservation)
     await ctx.test.finish()
   }
 
   @MainActor
-  func testChangedValue() async throws {
+  @Test func changedValue() async throws {
     let ctx = Context()
     struct MyView: SwiftUI.View {
       @State var store: StoreOf<KnobFeature>
@@ -271,17 +273,17 @@ final class KnobFeatureTests: XCTestCase {
     await view.store.send(
       KnobFeature.Action.track(.dragChanged(0.3))).finish()
 
-    try withSnapshotTesting(record: .failed) {
-      try assertSnapshot(matching: view)
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(matching: view)
     }
   }
 
   @MainActor
-  func testPreview() async throws {
-    try withDependencies { $0 = .live } operation: {
+  @Test func preview() async throws {
+    withDependencies { $0 = .live } operation: {
       let view = KnobViewPreview.previews
-      try withSnapshotTesting(record: .failed) {
-        try assertSnapshot(matching: view, size: .init(width: 400, height: 600))
+      withSnapshotTesting(record: .failed) {
+        assertSnapshot(matching: view, size: .init(width: 400, height: 600))
       }
     }
   }

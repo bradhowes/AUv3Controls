@@ -1,27 +1,31 @@
 import AVFoundation
-import XCTest
+import Testing
 
 @testable import AUv3Controls
 
-final class AUParameterTests: XCTestCase {
+struct AUParameterTests {
 
-  func testRange() {
+  @Test func range() {
     let parameter = AUParameterTree.createFloat(withIdentifier: "foo", name: "Foo", address: 123, range: -3...13)
-    XCTAssertEqual(-3, parameter.range.lowerBound)
-    XCTAssertEqual(13, parameter.range.upperBound)
+    #expect(parameter.range.lowerBound == -3)
+    #expect(parameter.range.upperBound == 13)
   }
 
-  func testBoolConversions() {
-    XCTAssertEqual(false, AUValue(-1.0).asBool)
-    XCTAssertEqual(false, AUValue(0.0).asBool)
-    XCTAssertEqual(false, AUValue(0.4).asBool)
-    XCTAssertEqual(false, AUValue(0.49).asBool)
-    XCTAssertEqual(true, AUValue(0.5).asBool)
-    XCTAssertEqual(true, AUValue(1.0).asBool)
-    XCTAssertEqual(true, AUValue(1e5).asBool)
+  @Test(arguments: [
+    (AUValue(-1.0), false),
+    (AUValue(0.0), false),
+    (AUValue(0.4), false),
+    (AUValue(0.49), false),
+    (AUValue(0.5), true),
+    (AUValue(1.0), true),
+    (AUValue(1e5), true)
+  ])
+  func valueAsBool(value: AUValue, expected: Bool) {
+    #expect(value.asBool == expected)
+  }
 
-    XCTAssertEqual(0.0, false.asValue)
-    XCTAssertEqual(1.0, true.asValue)
+  @Test func boolAsValue() {
+    #expect(false.asValue == 0.0)
+    #expect(true.asValue == 1.0)
   }
 }
-

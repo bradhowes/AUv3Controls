@@ -1,9 +1,10 @@
 import AVFoundation
 import Clocks
 import ComposableArchitecture
+import DependenciesTestSupport
 import SnapshotTesting
 import SwiftUI
-import XCTest
+import Testing
 
 @testable import AUv3Controls
 
@@ -60,10 +61,11 @@ private final class Context {
   }
 }
 
-final class DualityTests: XCTestCase {
+@Suite(.dependencies)
+struct DualityTests {
 
   @MainActor
-  func testRemoteBoolValueChanged() async {
+  @Test func remoteBoolValueChanged() async {
     let ctx = Context()
 
     _ = await ctx.boolStore.withExhaustivity(.off) {
@@ -79,12 +81,12 @@ final class DualityTests: XCTestCase {
     await ctx.boolStore.send(.stopValueObservation) { $0.observerToken = nil }
     await ctx.boolStore.finish()
 
-    XCTAssertEqual(ctx.changed[1], 0)
-    XCTAssertEqual(ctx.changed[2], 0)
+    #expect(ctx.changed[1] == 0)
+    #expect(ctx.changed[2] == 0)
   }
 
   @MainActor
-  func testRemoteFloatValueChanged() async throws {
+  @Test func remoteFloatValueChanged() async throws {
     let ctx = Context()
     _ = await ctx.floatStore.withExhaustivity(.off) {
       await ctx.floatStore.send(.startValueObservation(debounceMilliseconds: ctx.theme.knob.valueChangeDebounce))
@@ -157,7 +159,7 @@ final class DualityTests: XCTestCase {
   }
 
   @MainActor
-  func testStateSetValue() async throws {
+  @Test func stateSetValue() async throws {
     let ctx = Context()
     _ = await ctx.floatStore.withExhaustivity(.off) {
       await ctx.floatStore.send(.startValueObservation(debounceMilliseconds: ctx.theme.knob.valueChangeDebounce))
@@ -206,7 +208,7 @@ final class DualityTests: XCTestCase {
   }
 
   @MainActor
-  func testShowEditor() async throws {
+  @Test func showEditor() async throws {
     let ctx = Context()
 
     @Shared(.valueEditorInfo) var valueEditorInfo

@@ -1,8 +1,9 @@
 import AVFoundation
 import ComposableArchitecture
+import DependenciesTestSupport
 import SnapshotTesting
 import SwiftUI
-import XCTest
+import Testing
 
 @testable import AUv3Controls
 
@@ -38,16 +39,17 @@ private final class Context {
   }
 }
 
-final class TrackFeatureTests: XCTestCase {
+@Suite(.dependencies)
+struct TrackFeatureTests {
 
   @MainActor
-  func testInit() {
+  @Test func initialization() {
     let ctx = Context()
-    XCTAssertEqual(0.0, ctx.store.state.norm)
+    #expect(ctx.store.state.norm == 0.0)
   }
   
   @MainActor
-  func testDragChangedAffectedBySensitivity() async {
+  @Test func dragChangedAffectedBySensitivity() async {
 //    var ctx = Context(touchSensitivity: 1.0)
 //    await ctx.store.send(.dragChanged(norm: 0.4,
 //                                      position: .init(x: ctx.config.controlRadius,
@@ -66,7 +68,7 @@ final class TrackFeatureTests: XCTestCase {
   }
   
   @MainActor
-  func testDragChangedAffectedByHorizontalOffset() async {
+  @Test func dragChangedAffectedByHorizontalOffset() async {
 //    let ctx = Context(touchSensitivity: 1.0)
 //
 //    _ = await ctx.store.withExhaustivity(.off) {
@@ -85,7 +87,7 @@ final class TrackFeatureTests: XCTestCase {
   }
   
   @MainActor
-  func testDragEnded() async {
+  @Test func dragEnded() async {
 //    let ctx = Context()
 //    let pos: CGPoint = .init(x: ctx.config.controlRadius, y: -ctx.config.controlDiameter * 0.4)
 //    await ctx.store.send(.dragEnded(start: .init(x: 0.0, y: 0.0), position: pos)) {
@@ -94,7 +96,7 @@ final class TrackFeatureTests: XCTestCase {
   }
   
   @MainActor
-  func testIndicatorAtMininum() async throws {
+  @Test func indicatorAtMininum() async throws {
     let ctx = Context()
 
     struct MyView: SwiftUI.View {
@@ -116,13 +118,13 @@ final class TrackFeatureTests: XCTestCase {
       TrackFeature()
     })
 
-    try withSnapshotTesting(record: .failed) {
-      try assertSnapshot(matching: view)
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(matching: view)
     }
   }
   
   @MainActor
-  func testIndicatorAtMiddle() async throws {
+  @Test func indicatorAtMiddle() async throws {
     let ctx = Context()
 
     struct MyView: SwiftUI.View {
@@ -144,13 +146,13 @@ final class TrackFeatureTests: XCTestCase {
       TrackFeature()
     })
 
-    try withSnapshotTesting(record: .failed) {
-      try assertSnapshot(matching: view)
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(matching: view)
     }
   }
   
   @MainActor
-  func testIndicatorAtMaximum() async throws {
+  @Test func indicatorAtMaximum() async throws {
     let ctx = Context()
 
     struct MyView: SwiftUI.View {
@@ -172,13 +174,13 @@ final class TrackFeatureTests: XCTestCase {
       TrackFeature()
     })
 
-    try withSnapshotTesting(record: .failed) {
-      try assertSnapshot(matching: view)
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(matching: view)
     }
   }
   
   @MainActor
-  func testSmallRotatedArcIndicatorAtMiddle() async throws {
+  @Test func smallRotatedArcIndicatorAtMiddle() async throws {
     let ctx = Context()
     ctx.theme = Theme(knob: .init(startAngle: Angle(degrees: 0.0), endAngle: Angle(degrees: 80.0)));
 
@@ -204,13 +206,13 @@ final class TrackFeatureTests: XCTestCase {
         TrackFeature()
       })
 
-    try withSnapshotTesting(record: .failed) {
-      try assertSnapshot(matching: view)
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(matching: view)
     }
   }
 
   @MainActor
-  func testLargeRotatedArcIndicatorAtMiddle() async throws {
+  @Test func largeRotatedArcIndicatorAtMiddle() async throws {
     let ctx = Context()
     ctx.theme = Theme(knob: .init(startAngle: Angle(degrees: 0.0), endAngle: Angle(degrees: 280.0)));
 
@@ -236,13 +238,13 @@ final class TrackFeatureTests: XCTestCase {
         TrackFeature()
       })
 
-    try withSnapshotTesting(record: .failed) {
-      try assertSnapshot(matching: view)
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(matching: view)
     }
   }
 
   @MainActor
-  func testIndicatorStrokeWidth() async throws {
+  @Test func indicatorStrokeWidth() async throws {
     let ctx = Context()
 
     struct MyView: SwiftUI.View {
@@ -266,15 +268,15 @@ final class TrackFeatureTests: XCTestCase {
       TrackFeature()
     })
 
-    try withSnapshotTesting(record: .failed) {
-      try assertSnapshot(matching: view)
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(matching: view)
     }
   }
 
   @MainActor
-  func testPreview() async throws {
-    try withSnapshotTesting(record: .failed) {
-      try assertSnapshot(
+  @Test func preview() async throws {
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(
         matching: TrackViewPreview.previews,
         size: .init(width: 220, height: 420)
       )

@@ -1,9 +1,10 @@
 import AVFoundation
 import Clocks
 import ComposableArchitecture
+import DependenciesTestSupport
 import SnapshotTesting
 import SwiftUI
-import XCTest
+import Testing
 
 @testable import AUv3Controls
 
@@ -19,23 +20,24 @@ private final class Context {
   }
 }
 
-final class ToggleFeatureTests: XCTestCase {
+@Suite(.dependencies)
+struct ToggleFeatureTests {
 
   @MainActor
-  func testInit() {
+  @Test func initialization() {
     let ctx = Context()
     let store = ctx.makeStore()
-    XCTAssertEqual(10, store.state.parameter?.address)
-    XCTAssertEqual("Retrigger", store.state.parameter?.displayName)
-    XCTAssertEqual("RETRIGGER", store.state.parameter?.identifier)
-    XCTAssertEqual(0.0, store.state.parameter?.minValue)
-    XCTAssertEqual(1.0, store.state.parameter?.maxValue)
-    XCTAssertEqual(0.0, store.state.parameter?.value)
-    XCTAssertFalse(store.state.isOn)
+    #expect(store.state.parameter?.address == 10)
+    #expect(store.state.parameter?.displayName == "Retrigger")
+    #expect(store.state.parameter?.identifier == "RETRIGGER")
+    #expect(store.state.parameter?.minValue == 0.0)
+    #expect(store.state.parameter?.maxValue == 1.0)
+    #expect(store.state.parameter?.value == 0.0)
+    #expect(!store.state.isOn)
   }
 
   @MainActor
-  func testToggleObservations() async {
+  @Test func toggleObservations() async {
     let ctx = Context()
     let store = ctx.makeStore()
 
@@ -55,7 +57,7 @@ final class ToggleFeatureTests: XCTestCase {
   }
 
   @MainActor
-  func testToggling() async {
+  @Test func toggling() async {
     let ctx = Context()
     let store = ctx.makeStore()
 
@@ -66,12 +68,12 @@ final class ToggleFeatureTests: XCTestCase {
     await store.send(.toggleTapped(true)) {
       $0.isOn = true
     }
-    XCTAssertEqual(1.0, ctx.param.value)
+    #expect(ctx.param.value == 1.0)
 
     await store.send(.toggleTapped(false)) {
       $0.isOn = false
     }
-    XCTAssertEqual(0.0, ctx.param.value)
+    #expect(ctx.param.value == 0.0)
 
     await store.send(.stopValueObservation) {
       $0.observerToken = nil
@@ -79,7 +81,7 @@ final class ToggleFeatureTests: XCTestCase {
   }
 
   @MainActor
-  func testSetValue() async {
+  @Test func setValue() async {
     let ctx = Context()
     let store = ctx.makeStore()
 
@@ -90,12 +92,12 @@ final class ToggleFeatureTests: XCTestCase {
     await store.send(.setValue(true)) {
       $0.isOn = true
     }
-    XCTAssertEqual(1.0, ctx.param.value)
+    #expect(ctx.param.value == 1.0)
 
     await store.send(.setValue(false)) {
       $0.isOn = false
     }
-    XCTAssertEqual(0.0, ctx.param.value)
+    #expect(ctx.param.value == 0.0)
 
     await store.send(.stopValueObservation) {
       $0.observerToken = nil
@@ -103,7 +105,7 @@ final class ToggleFeatureTests: XCTestCase {
   }
 
   @MainActor
-  func testOffRendering() async throws {
+  @Test func offRendering() async throws {
     let ctx = Context()
 
     struct MyView: SwiftUI.View {
@@ -118,15 +120,15 @@ final class ToggleFeatureTests: XCTestCase {
       ToggleFeature()
     })
 
-    try withSnapshotTesting(record: .failed) {
-      try assertSnapshot(matching: view)
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(matching: view)
     }
 
     await view.store.send(.stopValueObservation).finish()
   }
 
   @MainActor
-  func testOnRendering() async throws {
+  @Test func onRendering() async throws {
     let ctx = Context()
 
     struct MyView: SwiftUI.View {
@@ -141,18 +143,18 @@ final class ToggleFeatureTests: XCTestCase {
       ToggleFeature()
     })
 
-    try withSnapshotTesting(record: .failed) {
-      try assertSnapshot(matching: view)
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(matching: view)
     }
 
     await view.store.send(.stopValueObservation).finish()
   }
 
   @MainActor
-  func testToggleViewPreview() async throws {
+  @Test func toggleViewPreview() async throws {
     let view = ToggleViewPreview.previews
-    try withSnapshotTesting(record: .failed) {
-      try assertSnapshot(matching: view)
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(matching: view)
     }
   }
 }

@@ -1,16 +1,19 @@
 import SwiftUI
-import XCTest
+import Testing
 
 @testable import AUv3Controls
 
-final class AngleTests: XCTestCase {
+struct AngleTests {
 
-  func testNormalize() {
-    XCTAssertEqual(0.0, Angle(degrees: -360.0).normalized, accuracy: 1e-6)
-    XCTAssertEqual(0.5, Angle(degrees: -180.0).normalized, accuracy: 1e-6)
-    XCTAssertEqual(0.0, Angle(degrees: 0.0).normalized, accuracy: 1e-6)
-    XCTAssertEqual(0.5, Angle(degrees: 180.0).normalized, accuracy: 1e-6)
-    XCTAssertEqual(1.0, Angle(degrees: 360.0 - 1e-12).normalized, accuracy: 1e-6)
-    XCTAssertEqual(1.0, Angle(degrees: 720.0 - 1e-12).normalized, accuracy: 1e-6)
+  @Test(arguments: [
+    (-360.0, 0.0),
+    (-180.0, 0.5),
+    (0.0, 0.0),
+    (180.0, 0.5),
+    (360.0 - 1e-12, 1.0),
+    (720.0 - 1e-12, 1.0)
+  ])
+  func normalize(degrees: Double, expected: Double) {
+    #expect(abs(Angle(degrees: degrees).normalized - expected) <= 1e-6)
   }
 }

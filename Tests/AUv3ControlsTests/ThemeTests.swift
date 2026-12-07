@@ -1,71 +1,71 @@
 import SwiftUI
-import XCTest
+import Testing
 
 @testable import AUv3Controls
 
-final class ThemeTests: XCTestCase {
+struct ThemeTests {
 
-  func testInit() {
+  @Test func initialization() {
     var theme = Theme()
-    XCTAssertEqual(16.0, theme.knob.indicatorLength)
+    #expect(theme.knob.indicatorLength == 16.0)
 
     theme.knob.indicatorLength = 12.34
-    XCTAssertEqual(12.34, theme.knob.indicatorLength)
+    #expect(theme.knob.indicatorLength == 12.34)
 
     theme.knob.startAngle = .degrees(90)
-    XCTAssertEqual(0.888888, theme.knob.endAngleNormalized, accuracy: 0.00001)
+    #expect(abs(theme.knob.endAngleNormalized - 0.888888) <= 0.00001)
 
     theme.knob.endAngle = .degrees(-34)
-    XCTAssertEqual(0.9055555555555556, theme.knob.endAngleNormalized, accuracy: 0.00001)
+    #expect(abs(theme.knob.endAngleNormalized - 0.9055555555555556) <= 0.00001)
 
-    XCTAssertEqual(-2.1642082724729685, theme.knob.spanRadians)
-    XCTAssertEqual(0.25, theme.knob.endTrim(for: 0.0))
+    #expect(theme.knob.spanRadians == -2.1642082724729685)
+    #expect(theme.knob.endTrim(for: 0.0) == 0.25)
   }
 
-  func testDefaults() {
+  @Test func defaults() {
     let theme = Theme()
-    XCTAssertEqual(-8.0, theme.knob.titleGap)
-    XCTAssertEqual(Theme.Knob.defaultShowValueDuration, theme.knob.showValueDuration)
-    XCTAssertEqual(Theme.Knob.defaultValueChangeDebounce, theme.knob.valueChangeDebounce)
+    #expect(theme.knob.titleGap == -8.0)
+    #expect(Theme.Knob.defaultShowValueDuration == theme.knob.showValueDuration)
+    #expect(Theme.Knob.defaultValueChangeDebounce == theme.knob.valueChangeDebounce)
   }
 
-  func testIndicatorLengthClamping() {
+  @Test func indicatorLengthClamping() {
     // Clamped to half of the default 10.0 stroke width
-    XCTAssertEqual(5.0, Theme(knob: .init(indicatorLength: 2.0)).knob.indicatorLength)
+    #expect(Theme(knob: .init(indicatorLength: 2.0)).knob.indicatorLength == 5.0)
 
     var theme = Theme()
     theme.knob.indicatorLength = 3.0
-    XCTAssertEqual(5.0, theme.knob.indicatorLength)
+    #expect(theme.knob.indicatorLength == 5.0)
 
     theme.knob.indicatorLength = 8.0
-    XCTAssertEqual(8.0, theme.knob.indicatorLength)
+    #expect(theme.knob.indicatorLength == 8.0)
 
     // Widening the stroke after setting the length must still clamp
     theme.knob.valueStrokeStyle = StrokeStyle(lineWidth: 20.0)
-    XCTAssertEqual(10.0, theme.knob.indicatorLength)
+    #expect(theme.knob.indicatorLength == 10.0)
 
     // Narrowing it again restores the requested length
     theme.knob.valueStrokeStyle = StrokeStyle(lineWidth: 4.0)
-    XCTAssertEqual(8.0, theme.knob.indicatorLength)
+    #expect(theme.knob.indicatorLength == 8.0)
   }
 
-  func testIndicatorRotation() {
+  @Test func indicatorRotation() {
     var theme = Theme()
     // Default 40°-320° track matches the original hard-coded `-50 + norm * 280` rotation
-    XCTAssertEqual(-50.0, theme.knob.indicatorRotation(for: 0.0).degrees, accuracy: 0.00001)
-    XCTAssertEqual(90.0, theme.knob.indicatorRotation(for: 0.5).degrees, accuracy: 0.00001)
-    XCTAssertEqual(230.0, theme.knob.indicatorRotation(for: 1.0).degrees, accuracy: 0.00001)
+    #expect(abs(theme.knob.indicatorRotation(for: 0.0).degrees + 50.0) <= 0.00001)
+    #expect(abs(theme.knob.indicatorRotation(for: 0.5).degrees - 90.0) <= 0.00001)
+    #expect(abs(theme.knob.indicatorRotation(for: 1.0).degrees - 230.0) <= 0.00001)
 
     theme.knob.startAngle = .degrees(90)
     theme.knob.endAngle = .degrees(270)
-    XCTAssertEqual(0.0, theme.knob.indicatorRotation(for: 0.0).degrees, accuracy: 0.00001)
-    XCTAssertEqual(90.0, theme.knob.indicatorRotation(for: 0.5).degrees, accuracy: 0.00001)
-    XCTAssertEqual(180.0, theme.knob.indicatorRotation(for: 1.0).degrees, accuracy: 0.00001)
+    #expect(abs(theme.knob.indicatorRotation(for: 0.0).degrees - 0.0) <= 0.00001)
+    #expect(abs(theme.knob.indicatorRotation(for: 0.5).degrees - 90.0) <= 0.00001)
+    #expect(abs(theme.knob.indicatorRotation(for: 1.0).degrees - 180.0) <= 0.00001)
   }
 
-  func testAdaptiveColors() {
+  @Test func adaptiveColors() {
     // Adaptive colors must not break Theme equality
-    XCTAssertEqual(Theme(), Theme())
+    #expect(Theme() == Theme())
 
     let theme = Theme()
     var env = EnvironmentValues()
@@ -73,21 +73,21 @@ final class ThemeTests: XCTestCase {
     let light = theme.colors.controlBackground.resolve(in: env)
     env.colorScheme = .dark
     let dark = theme.colors.controlBackground.resolve(in: env)
-    XCTAssertNotEqual(light, dark)
+    #expect(light != dark)
   }
 
-  func testValidatesBehaviorStates() {
+  @Test func validatesBehaviorStates() {
     var theme = Theme(knob: .init(labelBehavior: .swapWithValue, valueBehavior: .alwaysShow))
-    XCTAssertEqual(theme.knob.valueBehavior, .showWhenChanging)
+    #expect(theme.knob.valueBehavior == .showWhenChanging)
 
     theme.knob.labelBehavior = .showInKnob
     theme.knob.valueBehavior = .alwaysShow
-    XCTAssertEqual(theme.knob.valueBehavior, .alwaysShow)
+    #expect(theme.knob.valueBehavior == .alwaysShow)
 
     theme.knob.labelBehavior = .swapWithValue
-    XCTAssertEqual(theme.knob.valueBehavior, .showWhenChanging)
+    #expect(theme.knob.valueBehavior == .showWhenChanging)
 
     theme.knob.valueBehavior = .alwaysShow
-    XCTAssertEqual(theme.knob.valueBehavior, .showWhenChanging)
+    #expect(theme.knob.valueBehavior == .showWhenChanging)
   }
 }

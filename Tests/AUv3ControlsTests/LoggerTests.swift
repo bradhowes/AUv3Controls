@@ -1,17 +1,17 @@
 import SwiftUI
-import XCTest
+import Testing
 import os
 
 @testable import AUv3Controls
 
-final class LoggerTests: XCTestCase {
+struct LoggerTests {
 
   func canThrow() throws {}
   func canThrowAndReturn() throws -> String { "hello" }
   func plain() {}
   func plainAndReturn() -> String { "world" }
 
-  func testLogger() throws {
+  @Test func logger() throws {
     let log: Logger = .init(category: "mother")
 
     try log.measure("block that throws") {
@@ -22,7 +22,7 @@ final class LoggerTests: XCTestCase {
       try canThrowAndReturn()
     }
 
-    XCTAssertEqual(value, "hello")
+    #expect(value == "hello")
 
     log.measure("block") {
       plain()
@@ -32,6 +32,6 @@ final class LoggerTests: XCTestCase {
       plainAndReturn()
     }
 
-    XCTAssertEqual(value, "world")
+    #expect(value == "world")
   }
 }
