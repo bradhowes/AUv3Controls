@@ -8,7 +8,7 @@ import SwiftUI
  */
 public struct CheckedToggleStyle: ToggleStyle {
 
-  public let theme: Theme
+  @Environment(\.auv3ControlsTheme) private var theme
 
   public func makeBody(configuration: Configuration) -> some View {
     Button {
@@ -16,10 +16,10 @@ public struct CheckedToggleStyle: ToggleStyle {
     } label: {
       HStack(spacing: 4) {
         Image(systemName: configuration.isOn ? theme.toggleOnIndicatorSystemName : theme.toggleOffIndicatorSystemName)
-          // .frame(width: 48, height: 48)
           .font(theme.font)
-          .foregroundColor(theme.controlForegroundColor)
-          .accessibility(label: Text(configuration.isOn ? "Checked" : "Unchecked"))
+          .foregroundStyle(theme.controlForegroundColor)
+          // Decorative only -- the Toggle already reports its on/off state to assistive technologies.
+          .accessibilityHidden(true)
           .animation(.smooth, value: configuration.isOn)
         configuration.label
           .font(theme.labelFont)
@@ -29,12 +29,10 @@ public struct CheckedToggleStyle: ToggleStyle {
       }
     }
     .buttonStyle(.borderless)
-    .foregroundColor(theme.textColor)
   }
 }
 
 extension ToggleStyle where Self == CheckedToggleStyle {
-  static public func checked(theme: Theme) -> CheckedToggleStyle {
-    .init(theme: theme)
-  }
+  /// Toggle style that shows a themed indicator image before the label. Uses the `auv3ControlsTheme` environment value.
+  static public var checked: CheckedToggleStyle { .init() }
 }

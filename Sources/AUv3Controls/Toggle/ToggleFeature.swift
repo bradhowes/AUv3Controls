@@ -130,7 +130,6 @@ public struct DefaultTextView: View {
 
 public struct ToggleView<Content: View>: View {
   @Bindable private var store: StoreOf<ToggleFeature>
-  @Environment(\.auv3ControlsTheme) private var theme
   private var content: Content?
 
   public init(store: StoreOf<ToggleFeature>, @ViewBuilder content: () -> Content) {
@@ -146,7 +145,7 @@ public struct ToggleView<Content: View>: View {
         Text(store.displayName)
       }
     }
-    .toggleStyle(.checked(theme: theme))
+    .toggleStyle(.checked)
     .task { await store.send(.task).finish() }
     .onDisappear { store.send(.stopValueObservation) }
   }
