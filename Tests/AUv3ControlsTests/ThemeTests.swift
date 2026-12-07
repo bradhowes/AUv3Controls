@@ -22,6 +22,26 @@ final class ThemeTests: XCTestCase {
     XCTAssertEqual(0.25, theme.endTrim(for: 0.0))
   }
 
+  func testIndicatorLengthClamping() {
+    // Clamped to half of the default 10.0 stroke width
+    XCTAssertEqual(5.0, Theme(controlIndicatorLength: 2.0).controlIndicatorLength)
+
+    var theme = Theme()
+    theme.controlIndicatorLength = 3.0
+    XCTAssertEqual(5.0, theme.controlIndicatorLength)
+
+    theme.controlIndicatorLength = 8.0
+    XCTAssertEqual(8.0, theme.controlIndicatorLength)
+
+    // Widening the stroke after setting the length must still clamp
+    theme.controlValueStrokeStyle = StrokeStyle(lineWidth: 20.0)
+    XCTAssertEqual(10.0, theme.controlIndicatorLength)
+
+    // Narrowing it again restores the requested length
+    theme.controlValueStrokeStyle = StrokeStyle(lineWidth: 4.0)
+    XCTAssertEqual(8.0, theme.controlIndicatorLength)
+  }
+
   func testIndicatorRotation() {
     var theme = Theme()
     // Default 40°-320° track matches the original hard-coded `-50 + norm * 280` rotation

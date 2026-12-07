@@ -87,13 +87,16 @@ public struct Theme: Sendable, Equatable {
   public var controlValueStrokeLineWidthHalf: Double { controlValueStrokeLineWidth / 2 }
   /// The spacing to put between the knob control and the title below it
   public var controlTitleGap: Double
-  /// The length of the indicator at the end of the progress track. Positive value points toward the center of the
-  /// track, negative values will point away from the center.
+  /// The length of the indicator at the end of the progress track. Currently, all indicators point towards the center of the
+  /// track, and negative values are disregarded. The value is never less than `controlValueStrokeLineWidthHalf` so that there
+  /// are no visual artifacts at the turn of the indicator. The clamping happens when the value is read, so it stays correct
+  /// if `controlValueStrokeStyle` changes after this is set.
   public var controlIndicatorLength: Double {
-    didSet {
-      controlIndicatorLength = max(controlIndicatorLength, controlValueStrokeLineWidthHalf)
-    }
+    get { max(requestedControlIndicatorLength, controlValueStrokeLineWidthHalf) }
+    set { requestedControlIndicatorLength = newValue }
   }
+  /// The indicator length as given by the user, before clamping.
+  private var requestedControlIndicatorLength: Double
   /// Starting angle for the Knob track
   public var controlIndicatorStartAngle: Angle {
     didSet {
@@ -176,7 +179,7 @@ public struct Theme: Sendable, Equatable {
     self.prefix = prefix
     self.controlTrackStrokeStyle = controlTrackStrokeStyle
     self.controlValueStrokeStyle = controlValueStrokeStyle
-    self.controlIndicatorLength = max(controlValueStrokeStyle.lineWidth / 2, controlIndicatorLength)
+    self.requestedControlIndicatorLength = controlIndicatorLength
     self.controlTitleGap = controlTitleGap
     self.font = font
     self.touchSensitivity = touchSensitivity
