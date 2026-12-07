@@ -28,7 +28,13 @@ private final class Context {
     self.param = param
     self.config = KnobConfig()
     self.theme = Theme(touchSensitivity: touchSensitivity)
-    store = TestStore(initialState: TrackFeature.State(normValueTransform: .init(parameter: param), norm: 0.0)) {
+    store = TestStore(
+      initialState: TrackFeature.State(
+        normValueTransform: .init(parameter: param),
+        norm: 0.0,
+        displayName: param.displayName
+      )
+    ) {
       TrackFeature()
     }
   }
@@ -107,7 +113,8 @@ final class TrackFeatureTests: XCTestCase {
       store: Store(
         initialState: .init(
           normValueTransform: .init(parameter: ctx.param),
-          norm: 0.0
+          norm: 0.0,
+          displayName: ctx.param.displayName
         )
       ) {
       TrackFeature()
@@ -136,7 +143,8 @@ final class TrackFeatureTests: XCTestCase {
       store: Store(
         initialState: .init(
           normValueTransform: .init(parameter: ctx.param),
-          norm: 0.5
+          norm: 0.5,
+          displayName: ctx.param.displayName
         )
       ) {
       TrackFeature()
@@ -165,7 +173,8 @@ final class TrackFeatureTests: XCTestCase {
       store: Store(
         initialState: .init(
           normValueTransform: .init(parameter: ctx.param),
-          norm: 1.0
+          norm: 1.0,
+          displayName: ctx.param.displayName
         )
       ) {
       TrackFeature()
@@ -197,7 +206,8 @@ final class TrackFeatureTests: XCTestCase {
       store: Store(
         initialState: .init(
           normValueTransform: .init(parameter: ctx.param),
-          norm: 0.5
+          norm: 0.5,
+          displayName: ctx.param.displayName
         )
       ) {
       TrackFeature()

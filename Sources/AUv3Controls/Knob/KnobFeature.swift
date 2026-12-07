@@ -64,10 +64,15 @@ public struct KnobFeature {
       let formatter = formatter ?? KnobValueFormatter.for(parameter.unit)
       self.formatter = formatter
 
-      self.title = .init(displayName: parameter.displayName, formatter: formatter)
+      self.title = .init(
+        displayName: parameter.displayName,
+        formatter: formatter,
+        value: Double(parameter.value)
+      )
       self.track = .init(
         normValueTransform: normValueTransform,
-        norm: normValueTransform.valueToNorm(Double(parameter.value))
+        norm: normValueTransform.valueToNorm(Double(parameter.value)),
+        displayName: parameter.displayName
       )
     }
 
@@ -100,20 +105,24 @@ public struct KnobFeature {
       self.parameter = nil
       self.valueObservationCancelId = nil
       self.displayName = displayName
-      self.track = .init(normValueTransform: normValueTransform, norm: normValueTransform.valueToNorm(value))
-      self.title = .init(displayName: displayName, formatter: formatter)
+      self.track = .init(
+        normValueTransform: normValueTransform,
+        norm: normValueTransform.valueToNorm(value),
+        displayName: displayName
+      )
+      self.title = .init(displayName: displayName, formatter: formatter, value: value)
     }
   }
 
   // public enum Action: BindableAction, Equatable, Sendable {
   public enum Action: Equatable, Sendable {
     // case binding(BindingAction<State>)
+    case configure(theme: Theme)
     case editorDismissed(String?)
     case performScrollTo(UInt64?)
     case setValue(Double)
     case setValueSilently(Double)
     case stopValueObservation
-    case task(theme: Theme)
     case title(TitleFeature.Action)
     case track(TrackFeature.Action)
     case valueChanged(Double)
@@ -144,7 +153,7 @@ public struct KnobFeature {
       case .setValue(let value): return setValue(&state, value: value, silently: false)
       case .setValueSilently(let value): return setValue(&state, value: value, silently: true)
       case .stopValueObservation: return stopValueObservation(&state)
-      case .task(theme: let theme): return startValueObservation(&state, theme: theme)
+      case .configure(theme: let theme): return startValueObservation(&state, theme: theme)
       case .title(let action): return processTitleAction(&state, action: action)
       case .track(let action): return processTrackAction(&state, action: action)
       case .valueChanged(let value): return parameterValueChanged(&state, value: value)
@@ -237,6 +246,7 @@ private extension KnobFeature {
   }
 
   func startValueObservation(_ state: inout State, theme: Theme) -> Effect<Action> {
+    print("KnobFeature - startValueObservation")
     state.theme = theme
     guard
       let parameter = state.parameter,
@@ -302,7 +312,7 @@ public struct KnobView: View {
       TrackView(store: store.scope(state: \.track, action: \.track))
       TitleView(store: store.scope(state: \.title, action: \.title))
     }
-    .task { await store.send(.task(theme: theme)).finish() }
+    .task { await store.send(.configure(theme: theme)).finish() }
     .onChange(of: store.valueEditorInfo) {
       if let info = store.valueEditorInfo,
          info.id == store.id,
@@ -325,11 +335,13 @@ public struct KnobView: View {
 struct KnobViewPreview: PreviewProvider {
   struct Demo: View {
     @State private var parameterValue: AUValue = 0.0
+    @State private var theme: Theme
     let store: StoreOf<KnobFeature>
     let param: AUParameter
     let tree: AUParameterTree
 
-    init() {
+    init(theme: Theme) {
+      print("Demo theme:")
       let param = AUParameterTree.createParameter(
         withIdentifier: "RELEASE",
         name: "Abc",
@@ -341,6 +353,7 @@ struct KnobViewPreview: PreviewProvider {
         valueStrings: nil,
         dependentParameters: nil
       )
+      self.theme = theme
       self.tree = AUParameterTree.createTree(withChildren: [param])
       self.param = self.tree.parameter(withAddress: 1)!
       self.store = Store(initialState: KnobFeature.State(parameter: param)) { KnobFeature() }
@@ -382,8 +395,27 @@ struct KnobViewPreview: PreviewProvider {
     }
   }
 
+
   static var previews: some View {
-    Demo()
+    struct DemoDemo: View {
+      @State var knobLabelBehavior: Theme.KnobLabelBehavior = .showInKnob
+      @State var knobValueBehavior: Theme.KnobValueBehavior = .showWhenChanging
+      var theme: Theme {
+        .init(
+          knobLabelBehavior: knobLabelBehavior,
+          knobValueBehavior: knobValueBehavior
+        )
+      }
+
+      var body: some View {
+        VStack {
+          Demo(theme: theme)
+        }
+        .auv3ControlsTheme(theme)
+      }
+    }
+
+    return DemoDemo()
   }
 }
 

@@ -19,10 +19,12 @@ public struct TrackFeature {
   public struct State: Equatable {
     public var norm: Double
     public let normValueTransform: NormValueTransform
+    public let displayName: String
 
-    public init(normValueTransform: NormValueTransform, norm: Double) {
+    public init(normValueTransform: NormValueTransform, norm: Double, displayName: String) {
       self.normValueTransform = normValueTransform
       self.norm = norm
+      self.displayName = displayName
     }
   }
 
@@ -90,47 +92,55 @@ public struct TrackView: View {
   }
 
   public var body: some View {
-    Circle()
-      .fill(.clear)
-      .onGeometryChange(for: Double.self) { proxy in
-        proxy.size.height
-      } action: { height in
-        controlRadius = height / 2
+    ZStack {
+      if theme.knobLabelBehavior == .showInKnob {
+        Text(store.displayName)
+          .font(theme.labelFont)
+          .fontWeight(theme.labelWeight)
+          .foregroundStyle(theme.textColor)
       }
-      .contentShape(Circle())
-      .onTapGesture(count: 2) {
-        store.send(.viewTapped(times: 2))
-      }
-      .onTapGesture(count: 1) {
-        store.send(.viewTapped(times: 1))
-      }
-      .highPriorityGesture(DragGesture(minimumDistance: 0.1, coordinateSpace: .local)
-        .updating($dragState) { currentState, gestureState, _ in
-          if let lastDrag = gestureState.lastDrag {
-            store.send(.dragChanged(dragNorm(state: gestureState, previous: lastDrag, position: currentState.location)))
-            gestureState.lastDrag = currentState.location
-          } else {
-            gestureState = .init(
-              dragScaling: 1.0 / (controlRadius * 2 * theme.touchSensitivity),
-              maxDragChangeRegionWidthHalf: max(4, controlRadius * theme.maxChangeRegionWidthPercentage / 2),
-              lastDrag: currentState.location
-            )
-            store.send(.dragStarted(dragNorm(state: gestureState, previous: currentState.location, position: currentState.location)))
+      Circle()
+        .fill(.clear)
+        .onGeometryChange(for: Double.self) { proxy in
+          proxy.size.height
+        } action: { height in
+          controlRadius = height / 2
+        }
+        .contentShape(Circle())
+        .onTapGesture(count: 2) {
+          store.send(.viewTapped(times: 2))
+        }
+        .onTapGesture(count: 1) {
+          store.send(.viewTapped(times: 1))
+        }
+        .highPriorityGesture(DragGesture(minimumDistance: 0.1, coordinateSpace: .local)
+          .updating($dragState) { currentState, gestureState, _ in
+            if let lastDrag = gestureState.lastDrag {
+              store.send(.dragChanged(dragNorm(state: gestureState, previous: lastDrag, position: currentState.location)))
+              gestureState.lastDrag = currentState.location
+            } else {
+              gestureState = .init(
+                dragScaling: 1.0 / (controlRadius * 2 * theme.touchSensitivity),
+                maxDragChangeRegionWidthHalf: max(4, controlRadius * theme.maxChangeRegionWidthPercentage / 2),
+                lastDrag: currentState.location
+              )
+              store.send(.dragStarted(dragNorm(state: gestureState, previous: currentState.location, position: currentState.location)))
+            }
           }
+          .onEnded { _ in
+            store.send(.dragEnded(store.norm))
+          }
+        )
+        .overlay {
+          rotatedCircle
+            .trackStroke(config: config, theme: theme)
+          rotatedCircle
+            .progressStroke(config: config, theme: theme, norm: store.norm)
+          rotatedIndicator
+            .stroke(theme.controlForegroundColor, style: theme.controlValueStrokeStyle)
         }
-        .onEnded { _ in
-          store.send(.dragEnded(store.norm))
-        }
-      )
-      .overlay {
-        rotatedCircle
-          .trackStroke(config: config, theme: theme)
-        rotatedCircle
-          .progressStroke(config: config, theme: theme, norm: store.norm)
-        rotatedIndicator
-          .stroke(theme.controlForegroundColor, style: theme.controlValueStrokeStyle)
-      }
-      .animation(.smooth, value: store.norm)
+        .animation(.smooth, value: store.norm)
+    }
   }
 
   private func dragNorm(state: DragState, previous: CGPoint, position: CGPoint) -> Double {
@@ -192,9 +202,10 @@ extension Shape {
 #if DEBUG
 
 struct TrackViewPreview: PreviewProvider {
+  static let displayName = "Release"
   static let param = AUParameterTree.createParameter(
     withIdentifier: "RELEASE",
-    name: "Release",
+    name: displayName,
     address: 1,
     min: 0.0,
     max: 100.0,
@@ -204,7 +215,13 @@ struct TrackViewPreview: PreviewProvider {
     dependentParameters: nil
   )
   static let config = KnobConfig()
-  @State static var store = Store(initialState: TrackFeature.State(normValueTransform: .init(parameter: param), norm: 0.5)) {
+  @State static var store = Store(
+    initialState: TrackFeature.State(
+      normValueTransform: .init(parameter: param),
+      norm: 0.5,
+      displayName: displayName
+    )
+  ) {
     TrackFeature()
   }
 

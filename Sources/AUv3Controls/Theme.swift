@@ -5,6 +5,18 @@ import SwiftUI
 
 /// Shared attributes for controls that represents some theme of an app/view.
 public struct Theme: Sendable, Equatable {
+
+  public enum KnobLabelBehavior: Sendable, Equatable {
+    case showInKnob
+    case showWithValue
+    case swapWithValue
+  }
+
+  public enum KnobValueBehavior: Sendable, Equatable {
+    case alwaysShow
+    case showWhenChanging
+  }
+
   public let bundle: Bundle?
   public let prefix: String
   /// The width of the standard knob value editor. This is wide enough with the given font settings
@@ -35,7 +47,8 @@ public struct Theme: Sendable, Equatable {
   /// The font to use for any text components of the control
   public var font: Font = .callout
 
-  public var showKnobLabelWithValue: Bool
+  public var knobLabelBehavior: KnobLabelBehavior
+  public var knobValueBehavior: KnobValueBehavior
 
   public var labelFont: Font = .headline
   public var labelWeight: Font.Weight = .semibold
@@ -143,7 +156,8 @@ public struct Theme: Sendable, Equatable {
     font: Font = .callout,
     touchSensitivity: Double = 2.0,
     maxChangeRegionWidthPercentage: Double = 0.1,
-    showKnobLabelWithValue: Bool = false
+    knobLabelBehavior: KnobLabelBehavior = .swapWithValue,
+    knobValueBehavior: KnobValueBehavior = .showWhenChanging
   ) {
     self.colorScheme = colorScheme
     self.bundle = bundle
@@ -155,7 +169,9 @@ public struct Theme: Sendable, Equatable {
     self.font = font
     self.touchSensitivity = touchSensitivity
     self.maxChangeRegionWidthPercentage = maxChangeRegionWidthPercentage
-    self.showKnobLabelWithValue = showKnobLabelWithValue
+
+    self.knobLabelBehavior = knobLabelBehavior
+    self.knobValueBehavior = knobValueBehavior
 
     self.controlIndicatorStartAngle = controlIndicatorStartAngle
     self.controlIndicatorEndAngle = controlIndicatorEndAngle

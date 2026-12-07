@@ -57,24 +57,26 @@ final class KnobFeatureTests: XCTestCase {
     XCTAssertEqual(ctx.test.state.value, 36.0)
 
     await ctx.test.receive(.title(.valueChanged(36))) {
+      $0.title.value = 36
       $0.title.formattedValue = "36"
     }
 
     await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
-      $0.title.formattedValue = nil
+      $0.title.formattedValue = ""
     }
     await ctx.test.send(.track(.dragChanged(0.0))) { state in
       state.track.norm = 0.0
     }
 
     await ctx.test.receive(.title(.valueChanged(0))) {
+      $0.title.value = 0
       $0.title.formattedValue = "0"
     }
 
     await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) { state in
-      state.title.formattedValue = nil
+      state.title.formattedValue = ""
     }
     XCTAssertEqual(ctx.changed[1], 2)
   }
@@ -88,13 +90,13 @@ final class KnobFeatureTests: XCTestCase {
     XCTAssertEqual(ctx.test.state.value, 36.0)
 
     await ctx.test.receive(.title(.valueChanged(36))) {
+      $0.title.value = 36
       $0.title.formattedValue = "36"
     }
 
-
     await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
-      $0.title.formattedValue = nil
+      $0.title.formattedValue = ""
     }
 
     await ctx.test.send(.setValueSilently(25.0))
@@ -106,12 +108,13 @@ final class KnobFeatureTests: XCTestCase {
     }
 
     await ctx.test.receive(.title(.valueChanged(0.0))) {
+      $0.title.value = 0
       $0.title.formattedValue = "0"
     }
 
     await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) { state in
-      state.title.formattedValue = nil
+      state.title.formattedValue = ""
     }
     XCTAssertEqual(ctx.changed[1], 2)
   }
@@ -125,12 +128,13 @@ final class KnobFeatureTests: XCTestCase {
     XCTAssertEqual(ctx.test.state.value, 18.0)
 
     await ctx.test.receive(.title(.valueChanged(18))) {
+      $0.title.value = 18
       $0.title.formattedValue = "18"
     }
 
     await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
-      $0.title.formattedValue = nil
+      $0.title.formattedValue = ""
     }
     await ctx.test.finish()
   }
@@ -145,12 +149,13 @@ final class KnobFeatureTests: XCTestCase {
     XCTAssertEqual(ctx.test.state.value, 18.0)
 
     await ctx.test.receive(.title(.valueChanged(18))) {
+      $0.title.value = 18
       $0.title.formattedValue = "18"
     }
 
     await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
-      $0.title.formattedValue = nil
+      $0.title.formattedValue = ""
     }
     await ctx.test.send(.track(.dragEnded(0.30))) { state in
       state.track.norm = 0.3
@@ -173,12 +178,13 @@ final class KnobFeatureTests: XCTestCase {
     XCTAssertEqual(ctx.test.state.value, 36.0)
 
     await ctx.test.receive(.title(.valueChanged(36))) {
+      $0.title.value = 36
       $0.title.formattedValue = "36"
     }
 
     await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
-      $0.title.formattedValue = nil
+      $0.title.formattedValue = ""
     }
 
     await ctx.test.send(.title(.titleTapped(ctx.theme))) {
@@ -205,7 +211,7 @@ final class KnobFeatureTests: XCTestCase {
     let ctx = Context()
 
     _ = await ctx.test.withExhaustivity(.off(showSkippedAssertions: false)) {
-      await ctx.test.send(.task(theme: ctx.theme)) {
+      await ctx.test.send(.configure(theme: ctx.theme)) {
         $0.theme = ctx.theme
       }
     }
@@ -215,12 +221,13 @@ final class KnobFeatureTests: XCTestCase {
     }
 
     await ctx.test.receive(.title(.valueChanged(36))) {
+      $0.title.value = 36
       $0.title.formattedValue = "36"
     }
 
     await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
-      $0.title.formattedValue = nil
+      $0.title.formattedValue = ""
     }
 
     await ctx.test.send(.track(.viewTapped(times: 2))) {

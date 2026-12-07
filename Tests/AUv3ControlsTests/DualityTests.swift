@@ -88,7 +88,7 @@ final class DualityTests: XCTestCase {
   func testRemoteFloatValueChanged() async throws {
     let ctx = Context()
     _ = await ctx.floatStore.withExhaustivity(.off) {
-      await ctx.floatStore.send(.task(theme: ctx.theme))
+      await ctx.floatStore.send(.configure(theme: ctx.theme))
     }
 
     ctx.floatParam.setValue(0.0, originator: nil)
@@ -98,6 +98,7 @@ final class DualityTests: XCTestCase {
     await ctx.floatStore.receive(.valueChanged(1.0))
 
     await ctx.floatStore.receive(.title(.valueChanged(1))) {
+      $0.title.value = 1.0
       $0.title.formattedValue = "1"
     }
 
@@ -110,7 +111,7 @@ final class DualityTests: XCTestCase {
     ctx.floatParam.setValue(12.5, originator: nil)
 
     await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
-      $0.title.formattedValue = nil
+      $0.title.formattedValue = ""
     }
 
     await ctx.floatStore.receive(.valueChanged(12.5))
@@ -118,6 +119,7 @@ final class DualityTests: XCTestCase {
     await ctx.clock.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
 
     await ctx.floatStore.receive(.title(.valueChanged(12.5))) {
+      $0.title.value = 12.5
       $0.title.formattedValue = "12.5"
     }
 
@@ -128,7 +130,7 @@ final class DualityTests: XCTestCase {
     ctx.floatParam.setValue(100.0, originator: nil)
 
     await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
-      $0.title.formattedValue = nil
+      $0.title.formattedValue = ""
     }
 
     await ctx.floatStore.receive(.valueChanged(100.0))
@@ -137,6 +139,7 @@ final class DualityTests: XCTestCase {
 
     await ctx.floatStore.receive(.title(.valueChanged(100))) {
       $0.title.formattedValue = "100"
+      $0.title.value = 100
     }
 
     await ctx.floatStore.receive(.track(.valueChanged(100))) {
@@ -144,7 +147,7 @@ final class DualityTests: XCTestCase {
     }
 
     await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
-      $0.title.formattedValue = nil
+      $0.title.formattedValue = ""
     }
 
     await ctx.floatStore.send(.stopValueObservation) {
@@ -158,12 +161,13 @@ final class DualityTests: XCTestCase {
   func testStateSetValue() async throws {
     let ctx = Context()
     _ = await ctx.floatStore.withExhaustivity(.off) {
-      await ctx.floatStore.send(.task(theme: ctx.theme))
+      await ctx.floatStore.send(.configure(theme: ctx.theme))
     }
 
     await ctx.floatStore.send(.setValue(100.0))
 
     await ctx.floatStore.receive(.title(.valueChanged(100))) {
+      $0.title.value = 100
       $0.title.formattedValue = "100"
     }
 
@@ -174,12 +178,13 @@ final class DualityTests: XCTestCase {
     await ctx.clock.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
 
     await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
-      $0.title.formattedValue = nil
+      $0.title.formattedValue = ""
     }
 
     await ctx.floatStore.send(.setValue(50.0))
 
     await ctx.floatStore.receive(.title(.valueChanged(50))) {
+      $0.title.value = 50
       $0.title.formattedValue = "50"
     }
 
@@ -190,12 +195,12 @@ final class DualityTests: XCTestCase {
     await ctx.clock.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
 
     await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
-      $0.title.formattedValue = nil
+      $0.title.formattedValue = ""
     }
 
     await ctx.floatStore.send(.stopValueObservation) {
       $0.observerToken = nil
-      $0.title.formattedValue = nil
+      $0.title.formattedValue = ""
     }
 
     await ctx.floatStore.finish()
@@ -208,12 +213,13 @@ final class DualityTests: XCTestCase {
     @Shared(.valueEditorInfo) var valueEditorInfo
 
     _ = await ctx.floatStore.withExhaustivity(.off) {
-      await ctx.floatStore.send(.task(theme: ctx.theme))
+      await ctx.floatStore.send(.configure(theme: ctx.theme))
     }
 
     await ctx.floatStore.send(.setValue(1.23))
 
     await ctx.floatStore.receive(.title(.valueChanged(1.23))) {
+      $0.title.value = 1.23
       $0.title.formattedValue = "1.23"
     }
 
@@ -237,13 +243,13 @@ final class DualityTests: XCTestCase {
     await ctx.clock.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
 
     await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
-      $0.title.formattedValue = nil
+      $0.title.formattedValue = ""
     }
 
     
     await ctx.floatStore.send(.stopValueObservation) {
       $0.observerToken = nil
-      $0.title.formattedValue = nil
+      $0.title.formattedValue = ""
     }
 
     await ctx.floatStore.finish()
