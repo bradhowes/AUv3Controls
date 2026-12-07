@@ -112,7 +112,7 @@ final class TitleFeatureTests: XCTestCase {
       state.value = 12.34
       state.formattedValue = "12.34"
     }
-    await ctx.test.send(.titleTapped(ctx.theme)) { state in
+    await ctx.test.send(.titleTapped) { state in
       state.formattedValue = ""
     }
     // Nothing should be running now.

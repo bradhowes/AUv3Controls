@@ -27,7 +27,6 @@ final class DemoPreviewTests: XCTestCase {
         id: 2,
         displayName: "Frequency",
         value: "1.23",
-        theme: Theme(),
         decimalAllowed: .allowed,
         signAllowed: .allowed
       )

@@ -38,7 +38,7 @@ public struct TitleFeature {
   public enum Action: Equatable, Sendable {
     case configure(Theme)
     case dragActive(Bool)
-    case titleTapped(Theme)
+    case titleTapped
     case valueChanged(Double)
     case valueDisplayTimerFired
   }
@@ -71,7 +71,6 @@ private extension TitleFeature {
     }
 
     state.formattedValue = state.knobValueBehavior == .alwaysShow ? state.formatter.forDisplay(state.value) : state.emptyValue
-    print("configure: knobLabelBehavior: \(state.knobLabelBehavior) knobValueBehavior: \(state.knobValueBehavior) formattedValue: \(state.formattedValue)")
     return .cancel(id: state.showValueCancelId)
   }
 
@@ -145,7 +144,7 @@ public struct TitleView: View {
     .animation(.smooth, value: store.formattedValue)
     .onTapGesture(count: 1) {
       withAnimation {
-        _ = store.send(.titleTapped(theme))
+        _ = store.send(.titleTapped)
       }
     }
     .task(id: theme) {

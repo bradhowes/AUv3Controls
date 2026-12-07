@@ -186,13 +186,12 @@ final class KnobFeatureTests: XCTestCase {
       $0.title.formattedValue = ""
     }
 
-    await ctx.test.send(.title(.titleTapped(ctx.theme))) {
+    await ctx.test.send(.title(.titleTapped)) {
       $0.$valueEditorInfo.withLock {
         $0 = ValueEditorInfo(
           id: ctx.param.address,
           displayName: ctx.param.displayName,
           value: "36",
-          theme: ctx.theme,
           decimalAllowed: .allowed,
           signAllowed: ctx.param.minValue < 0.0 ? .allowed : .none,
           locale: .testing
@@ -210,9 +209,7 @@ final class KnobFeatureTests: XCTestCase {
     let ctx = Context()
 
     _ = await ctx.test.withExhaustivity(.off(showSkippedAssertions: false)) {
-      await ctx.test.send(.configure(theme: ctx.theme)) {
-        $0.theme = ctx.theme
-      }
+      await ctx.test.send(.startValueObservation(debounceMilliseconds: ctx.theme.controlValueChangeDebounce))
     }
 
     await ctx.test.send(.track(.dragChanged(0.36))) {
@@ -235,7 +232,6 @@ final class KnobFeatureTests: XCTestCase {
           id: ctx.param.address,
           displayName: ctx.param.displayName,
           value: "36",
-          theme: ctx.theme,
           decimalAllowed: .allowed,
           signAllowed: ctx.param.minValue < 0.0 ? .allowed : .none,
           locale: .testing

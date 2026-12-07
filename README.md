@@ -19,6 +19,11 @@ And below is a rendering of the same component on macOS using the "dark" color s
 
 ![][duality-macos]
 
+# Change Log
+
+* v2.0.0 -- the editor features no longer accept a Theme. Instead they acquire a theme like the rest of the features: via the
+.auv3ControlsTheme environment variable.
+
 ## Controls
 
 There is a circular knob -- [KnobFeature][knob] -- that acts like a vertical slider. It normally shows the setting's

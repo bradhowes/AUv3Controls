@@ -10,6 +10,7 @@ import SwiftUI
  */
 struct NativeValueEditor: ViewModifier {
   @Shared(.valueEditorInfo) var valueEditorInfo
+  @Environment(\.auv3ControlsTheme) private var theme
   @State private var value: String = ""
   @State private var isEditing: Bool = false
   @FocusState private var focusState: Bool
@@ -29,7 +30,7 @@ struct NativeValueEditor: ViewModifier {
         VStack(spacing: 16) {
           if let valueEditorInfo {
             Text(valueEditorInfo.displayName)
-              .foregroundStyle(valueEditorInfo.theme.textColor)
+              .foregroundStyle(theme.textColor)
             TextField("New Value", text: $value)
               .focused($focusState)
               .numericValueEditing(value: $value, valueEditorInfo: valueEditorInfo)
@@ -41,13 +42,13 @@ struct NativeValueEditor: ViewModifier {
               } label: {
                 Text("OK")
               }
-              .themedButton(valueEditorInfo.theme, tag: .editorOKButtonColor)
+              .themedButton(theme, tag: .editorOKButtonColor)
               Button(role: .cancel) {
                 dismiss(accepted: false)
               } label: {
                 Text("Cancel")
               }
-              .themedButton(valueEditorInfo.theme, tag: .editorCancelButtonColor)
+              .themedButton(theme, tag: .editorCancelButtonColor)
             }
           }
         }

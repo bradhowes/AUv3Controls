@@ -9,6 +9,7 @@ import SwiftUI
  */
 struct CustomValueEditor: ViewModifier {
   @Shared(.valueEditorInfo) var valueEditorInfo
+  @Environment(\.auv3ControlsTheme) private var theme
   @State private var value: String = ""
   @State private var isEditing: Bool = false
   @State private var dismissAction: ((Bool) -> Void)? = nil
@@ -21,7 +22,7 @@ struct CustomValueEditor: ViewModifier {
       config = .classic
     }
     config = config.alert { $0.titleColor(.gray) }
-    return config.button { $0.tintColor(valueEditorInfo?.theme.textColor ?? .blue) }
+    return config.button { $0.tintColor(theme.textColor) }
   }
 
   func body(content: Content) -> some View {
@@ -38,7 +39,8 @@ struct CustomValueEditor: ViewModifier {
       }
       .customAlert(valueEditorInfo?.displayName ?? "", isPresented: $isEditing) {
         if let valueEditorInfo {
-          AlertContent(value: $value, valueEditorInfo: valueEditorInfo, dismissAction: dismissAction)
+          // Pass the theme explicitly since the alert may be hosted outside of this view's environment.
+          AlertContent(value: $value, valueEditorInfo: valueEditorInfo, theme: theme, dismissAction: dismissAction)
         }
       } actions: {
         MultiButton {
@@ -69,12 +71,14 @@ struct CustomValueEditor: ViewModifier {
 private struct AlertContent: View {
   @Binding private var value: String
   private let valueEditorInfo: ValueEditorInfo
+  private let theme: Theme
   private let dismissAction: ((Bool) -> Void)?
   @FocusState private var isFocused
 
-  init(value: Binding<String>, valueEditorInfo: ValueEditorInfo, dismissAction: ((Bool) -> Void)?) {
+  init(value: Binding<String>, valueEditorInfo: ValueEditorInfo, theme: Theme, dismissAction: ((Bool) -> Void)?) {
     self._value = value
     self.valueEditorInfo = valueEditorInfo
+    self.theme = theme
     self.dismissAction = dismissAction
     self.isFocused = isFocused
   }
@@ -85,7 +89,7 @@ private struct AlertContent: View {
       .focused($isFocused)
       .numericValueEditing(value: $value, valueEditorInfo: valueEditorInfo)
       .font(.body)
-      .foregroundColor(valueEditorInfo.theme.textColor)
+      .foregroundColor(theme.textColor)
       .padding(4)
       .background {
         RoundedRectangle(cornerRadius: 8)

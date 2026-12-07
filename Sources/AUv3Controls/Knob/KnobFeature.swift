@@ -40,9 +40,6 @@ public struct KnobFeature {
     @ObservationStateIgnored public var observerToken: AUParameterObserverToken?
 
     @ObservationStateIgnored
-    public var theme: Theme?
-
-    @ObservationStateIgnored
     public var value: Double { normValueTransform.normToValue(track.norm) }
 
     public var valueChangeDebounce: Int = Theme.controlValueChangeDebounce
@@ -119,11 +116,11 @@ public struct KnobFeature {
   // public enum Action: BindableAction, Equatable, Sendable {
   public enum Action: Equatable, Sendable {
     // case binding(BindingAction<State>)
-    case configure(theme: Theme)
     case editorDismissed(String?)
     case performScrollTo(UInt64?)
     case setValue(Double)
     case setValueSilently(Double)
+    case startValueObservation(debounceMilliseconds: Int)
     case stopValueObservation
     case title(TitleFeature.Action)
     case track(TrackFeature.Action)
@@ -150,11 +147,11 @@ public struct KnobFeature {
     Reduce { state, action in
       switch action {
       // case .binding: return .none
-      case .configure(theme: let theme): return startValueObservation(&state, theme: theme)
       case .editorDismissed(let value): return editorDismissed(&state, value: value)
       case .performScrollTo(let id): return scrollTo(&state, id: id)
       case .setValue(let value): return setValue(&state, value: value, silently: false)
       case .setValueSilently(let value): return setValue(&state, value: value, silently: true)
+      case .startValueObservation(let debounce): return startValueObservation(&state, debounceMilliseconds: debounce)
       case .stopValueObservation: return stopValueObservation(&state)
       case .title(let action): return processTitleAction(&state, action: action)
       case .track(let action): return processTrackAction(&state, action: action)
@@ -181,8 +178,8 @@ private extension KnobFeature {
   }
 
   func processTitleAction(_ state: inout State, action: TitleFeature.Action) -> Effect<Action> {
-    if case .titleTapped(let theme) = action {
-      return showEditor(&state, theme: theme)
+    if case .titleTapped = action {
+      return showEditor(&state)
     }
     return .none
   }
@@ -199,11 +196,7 @@ private extension KnobFeature {
       if taps == 1 {
         effect = showValue(&state)
       } else if taps == 2 {
-        if let theme = state.theme {
-          effect = showEditor(&state, theme: theme)
-        } else {
-          effect = .none
-        }
+        effect = showEditor(&state)
       } else {
         effect = .none
       }
@@ -226,14 +219,13 @@ private extension KnobFeature {
     return silently ? .send(.track(.valueChanged(value))) : parameterValueChanged(&state, value: value)
   }
 
-  func showEditor(_ state: inout State, theme: Theme) -> Effect<Action> {
+  func showEditor(_ state: inout State) -> Effect<Action> {
     let value = state.normValueTransform.normToValue(state.track.norm)
     state.$valueEditorInfo.withLock {
       $0 = .init(
         id: state.id,
         displayName: state.displayName,
         value: state.formatter.forEditing(value),
-        theme: theme,
         decimalAllowed: .allowed,
         signAllowed: state.normValueTransform.minimumValue < 0.0 ? .allowed : .none,
         locale: state.formatter.locale
@@ -247,15 +239,18 @@ private extension KnobFeature {
     return .send(.title(.valueChanged(value)))
   }
 
-  func startValueObservation(_ state: inout State, theme: Theme) -> Effect<Action> {
-    print("KnobFeature - startValueObservation")
-    state.theme = theme
-    state.valueChangeDebounce = theme.controlValueChangeDebounce
+  func startValueObservation(_ state: inout State, debounceMilliseconds: Int) -> Effect<Action> {
+    state.valueChangeDebounce = debounceMilliseconds
     guard
       let parameter = state.parameter,
       let valueObservationCancelId = state.valueObservationCancelId
     else {
       return .none
+    }
+
+    // May be called again when the theme's debounce setting changes, so drop any existing observer first.
+    if let observerToken = state.observerToken {
+      parameter.removeParameterObserver(observerToken)
     }
 
     let (observerToken, stream) = parameter.startObserving()
@@ -315,7 +310,9 @@ public struct KnobView: View {
       TrackView(store: store.scope(state: \.track, action: \.track))
       TitleView(store: store.scope(state: \.title, action: \.title))
     }
-    .task { await store.send(.configure(theme: theme)).finish() }
+    .task(id: theme.controlValueChangeDebounce) {
+      await store.send(.startValueObservation(debounceMilliseconds: theme.controlValueChangeDebounce)).finish()
+    }
     .onChange(of: store.valueEditorInfo) {
       if let info = store.valueEditorInfo,
          info.id == store.id,

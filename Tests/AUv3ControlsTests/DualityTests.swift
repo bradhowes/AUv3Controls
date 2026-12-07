@@ -87,7 +87,7 @@ final class DualityTests: XCTestCase {
   func testRemoteFloatValueChanged() async throws {
     let ctx = Context()
     _ = await ctx.floatStore.withExhaustivity(.off) {
-      await ctx.floatStore.send(.configure(theme: ctx.theme))
+      await ctx.floatStore.send(.startValueObservation(debounceMilliseconds: ctx.theme.controlValueChangeDebounce))
     }
 
     ctx.floatParam.setValue(0.0, originator: nil)
@@ -160,7 +160,7 @@ final class DualityTests: XCTestCase {
   func testStateSetValue() async throws {
     let ctx = Context()
     _ = await ctx.floatStore.withExhaustivity(.off) {
-      await ctx.floatStore.send(.configure(theme: ctx.theme))
+      await ctx.floatStore.send(.startValueObservation(debounceMilliseconds: ctx.theme.controlValueChangeDebounce))
     }
 
     await ctx.floatStore.send(.setValue(100.0))
@@ -212,7 +212,7 @@ final class DualityTests: XCTestCase {
     @Shared(.valueEditorInfo) var valueEditorInfo
 
     _ = await ctx.floatStore.withExhaustivity(.off) {
-      await ctx.floatStore.send(.configure(theme: ctx.theme))
+      await ctx.floatStore.send(.startValueObservation(debounceMilliseconds: ctx.theme.controlValueChangeDebounce))
     }
 
     await ctx.floatStore.send(.setValue(1.23))
@@ -233,7 +233,6 @@ final class DualityTests: XCTestCase {
         id: 2,
         displayName: "Release",
         value: "1.23",
-        theme: ctx.theme,
         decimalAllowed: .allowed,
         signAllowed: .allowed
       )

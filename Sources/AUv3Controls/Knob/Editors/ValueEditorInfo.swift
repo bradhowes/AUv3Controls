@@ -43,8 +43,6 @@ public struct ValueEditorInfo: Equatable, Sendable {
   public let value: String
   /// The current action for the editor
   public var action: Action = .presented
-  /// The theme to use for the editor view
-  public let theme: Theme
   /// Flag indicating if decimal separator is allowed
   public let decimalAllowed: DecimalFlag
   /// Flag indicating if value can start with a sign indicator (+ or -)
@@ -59,7 +57,6 @@ public struct ValueEditorInfo: Equatable, Sendable {
    - parameter id the unique identifier of the value being edited
    - parameter displayName the name of the value being edited
    - parameter value the current value of the parameter as text
-   - parameter theme the theme being used for a parameter value
    - parameter decimalAllowed flag indicating if a decimal value can be entered
    - parameter signAllowed flag indicating if a "+" or "-" character can be entered as the first character of the value
    - parameter locale the locale that determines the decimal separator
@@ -68,7 +65,6 @@ public struct ValueEditorInfo: Equatable, Sendable {
     id: UInt64,
     displayName: String,
     value: String,
-    theme: Theme,
     decimalAllowed: DecimalFlag,
     signAllowed: SignFlag,
     locale: Locale = .autoupdatingCurrent
@@ -76,7 +72,6 @@ public struct ValueEditorInfo: Equatable, Sendable {
     self.id = id
     self.displayName = displayName
     self.value = value
-    self.theme = theme
     self.decimalAllowed = decimalAllowed
     self.signAllowed = signAllowed
     self.decimalSeparator = decimalAllowed == .allowed ? (locale.decimalSeparator ?? ".") : ""
