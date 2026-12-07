@@ -15,16 +15,16 @@ public struct CheckedToggleStyle: ToggleStyle {
       configuration.isOn.toggle()
     } label: {
       HStack(spacing: 4) {
-        Image(systemName: configuration.isOn ? theme.toggleOnIndicatorSystemName : theme.toggleOffIndicatorSystemName)
-          .font(theme.toggleIndicatorFont)
-          .foregroundStyle(theme.controlForegroundColor)
+        Image(systemName: configuration.isOn ? theme.toggle.onIndicatorSystemName : theme.toggle.offIndicatorSystemName)
+          .font(theme.toggle.indicatorFont)
+          .foregroundStyle(theme.colors.controlForeground)
           // Decorative only -- the Toggle already reports its on/off state to assistive technologies.
           .accessibilityHidden(true)
           .animation(.smooth, value: configuration.isOn)
         configuration.label
-          .font(theme.labelFont)
-          .fontWeight(theme.labelWeight)
-          .foregroundStyle(theme.textColor)
+          .font(theme.fonts.label)
+          .fontWeight(theme.fonts.labelWeight)
+          .foregroundStyle(theme.colors.text)
           .animation(.smooth, value: configuration.isOn)
       }
     }

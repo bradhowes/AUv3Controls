@@ -42,7 +42,7 @@ public struct KnobFeature {
     @ObservationStateIgnored
     public var value: Double { normValueTransform.normToValue(track.norm) }
 
-    public var valueChangeDebounce: Int = Theme.defaultControlValueChangeDebounce
+    public var valueChangeDebounce: Int = Theme.Knob.defaultValueChangeDebounce
 
     /**
      Initialze reducer with values from AUParameter definition.
@@ -306,12 +306,12 @@ public struct KnobView: View {
   }
 
   public var body: some View {
-    VStack(alignment: .center, spacing: theme.controlTitleGap) {
+    VStack(alignment: .center, spacing: theme.knob.titleGap) {
       TrackView(store: store.scope(state: \.track, action: \.track))
       TitleView(store: store.scope(state: \.title, action: \.title))
     }
-    .task(id: theme.controlValueChangeDebounce) {
-      await store.send(.startValueObservation(debounceMilliseconds: theme.controlValueChangeDebounce)).finish()
+    .task(id: theme.knob.valueChangeDebounce) {
+      await store.send(.startValueObservation(debounceMilliseconds: theme.knob.valueChangeDebounce)).finish()
     }
     .onChange(of: store.valueEditorInfo) {
       if let info = store.valueEditorInfo,
@@ -398,13 +398,10 @@ struct KnobViewPreview: PreviewProvider {
 
   static var previews: some View {
     struct DemoDemo: View {
-      @State var knobLabelBehavior: Theme.KnobLabelBehavior = .showInKnob
-      @State var knobValueBehavior: Theme.KnobValueBehavior = .showWhenChanging
+      @State var knobLabelBehavior: Theme.Knob.LabelBehavior = .showInKnob
+      @State var knobValueBehavior: Theme.Knob.ValueBehavior = .showWhenChanging
       var theme: Theme {
-        .init(
-          knobLabelBehavior: knobLabelBehavior,
-          knobValueBehavior: knobValueBehavior
-        )
+        .init(knob: .init(labelBehavior: knobLabelBehavior, valueBehavior: knobValueBehavior))
       }
 
       var body: some View {
@@ -413,13 +410,13 @@ struct KnobViewPreview: PreviewProvider {
             .auv3ControlsTheme(theme)
           Form {
             Picker("Label", selection: $knobLabelBehavior) {
-              Text("In Knob").tag(Theme.KnobLabelBehavior.showInKnob)
-              Text("With Value").tag(Theme.KnobLabelBehavior.showWithValue)
-              Text("Swap With Value").tag(Theme.KnobLabelBehavior.swapWithValue)
+              Text("In Knob").tag(Theme.Knob.LabelBehavior.showInKnob)
+              Text("With Value").tag(Theme.Knob.LabelBehavior.showWithValue)
+              Text("Swap With Value").tag(Theme.Knob.LabelBehavior.swapWithValue)
             }
             Picker("Value", selection: $knobValueBehavior) {
-              Text("Always Show").tag(Theme.KnobValueBehavior.alwaysShow)
-              Text("When Changing").tag(Theme.KnobValueBehavior.showWhenChanging)
+              Text("Always Show").tag(Theme.Knob.ValueBehavior.alwaysShow)
+              Text("When Changing").tag(Theme.Knob.ValueBehavior.showWhenChanging)
             }
           }
         }

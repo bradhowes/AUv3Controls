@@ -61,7 +61,7 @@ final class TitleFeatureTests: XCTestCase {
       state.formattedValue = "12.34"
     }
 
-    await ctx.clock.advance(by: .milliseconds(ctx.theme.controlShowValueDuration))
+    await ctx.clock.advance(by: .milliseconds(ctx.theme.knob.showValueDuration))
 
     await ctx.test.receive(.valueDisplayTimerFired) {
       $0.formattedValue = ""
@@ -76,14 +76,14 @@ final class TitleFeatureTests: XCTestCase {
       state.formattedValue = "12.34"
     }
 
-    await ctx.clock.advance(by: .milliseconds(ctx.theme.controlShowValueDuration / 2))
+    await ctx.clock.advance(by: .milliseconds(ctx.theme.knob.showValueDuration / 2))
 
     await ctx.test.send(.valueChanged(56.78)) { state in
       state.value = 56.78
       state.formattedValue = "56.78"
     }
 
-    await ctx.clock.advance(by: .milliseconds(ctx.theme.controlShowValueDuration))
+    await ctx.clock.advance(by: .milliseconds(ctx.theme.knob.showValueDuration))
 
     await ctx.test.receive(.valueDisplayTimerFired) {
       $0.formattedValue = ""
@@ -98,7 +98,7 @@ final class TitleFeatureTests: XCTestCase {
       state.formattedValue = "12.34"
     }
     await ctx.clock.run()
-    await ctx.mainQueue.advance(by: .milliseconds(ctx.theme.controlShowValueDuration))
+    await ctx.mainQueue.advance(by: .milliseconds(ctx.theme.knob.showValueDuration))
     await ctx.test.receive(.valueDisplayTimerFired) { state in
       state.formattedValue = ""
     }

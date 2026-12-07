@@ -68,33 +68,45 @@ TabView {
 }
 ```
 
-There are currently six (6) color settings that are configurable:
+A theme groups its settings by what they affect:
 
-- `controlBackgroundColor` -- color of the knob control's track background
-- `controlForegroundColor` -- color the knob control's track foreground and the toggle icon
-- `editorBackgroundColor` -- color of the editor's background (not used)
-- `editorCancelButtonColor` -- text color of the editor's cancel button
-- `editorOKButtonColor` -- text color of the editor's OK button
-- `textColor` -- text color for text labels not covered by the above color settings
+- `colors` -- the colors used by the controls and the value editor (see below)
+- `fonts` -- the fonts and weights for control labels and knob values
+- `knob` -- knob geometry (stroke styles, track angles, indicator length, title gap), touch sensitivity, timing, and
+  the label/value behaviors described below
+- `toggle` -- the SF Symbols and font used for the toggle indicator
 
-Each color setting can provide a unique value for the current _color scheme_ of the device (_light_ or _dark_). For
-instance, the default theme defines the `controlBackroundColor` to be `Color.gray.mix(with: Color.white, by: 0.5)` when
-in _light_ mode, but it is set to `Color.black.mix(with: Color.white, by: 0.2)` when in _dark_ mode. The color settings
-can also provide the same value for both color schemes.
+Each group has an initializer with default values, so one only needs to provide what differs from the defaults:
 
-> **NOTE**: for this to work properly, one must create a [Theme][theme] in a SwiftUI view context, and provide the theme
-> the value from `@Environment(\.colorScheme)`. See the [EnvelopeView][demo-code] demo code for an example of how this
-> is done.
+```swift
+var theme = Theme(knob: .init(trackStrokeStyle: .init(lineWidth: 5, lineCap: .round), titleGap: -4))
+theme.toggle.onIndicatorSystemName = "arrowtriangle.down.fill"
+theme.colors.controlForeground = .red
+```
+
+There are currently six (6) color settings in `colors` that are configurable:
+
+- `controlBackground` -- color of the knob control's track background
+- `controlForeground` -- color the knob control's track foreground and the toggle icon
+- `editorBackground` -- color of the editor's background (not used)
+- `editorCancelButton` -- text color of the editor's cancel button
+- `editorOKButton` -- text color of the editor's OK button
+- `text` -- text color for text labels not covered by the above color settings
+
+The default colors adapt to the current _color scheme_ of the views that show them (_light_ or _dark_). For instance,
+the default theme defines `controlBackground` to be `Color.gray.mix(with: Color.white, by: 0.5)` when in _light_ mode,
+but `Color.black.mix(with: Color.white, by: 0.2)` when in _dark_ mode. Use `Color(light:dark:)` to define your own
+adaptive colors.
 
 A [Theme][theme] instance can look for color assets in a bundle if desired. When constructed, a theme takes two
 (optional) parameters -- a _prefix_ `String` and a _bundle_ pointer -- that indicate where the assets will be found and
 under what name. For instance, if `prefix` is "VFO" and `bundle` is `Bundle.main` then a theme will look for a color
 asset with the name "VFO_controlBackgroundColor" in the application's main bundle, and use it if it is found. Otherwise,
 it will fallback to the default values. The use of a non-empty `prefix` value allows for multiple instances of a
-`controlBackgroundColor` value in the same bundle.
+`controlBackgroundColor` asset in the same bundle. The asset names come from the `Theme.ColorTag` raw values.
 
 ```swift
-.auv3ControlsTheme(.init(colorScheme: colorScheme, prefix: "VFO", bundle: Bundle.main))
+.auv3ControlsTheme(.init(prefix: "VFO", bundle: Bundle.main))
 ```
 
 ## Knob Label and Value Behaviors
@@ -108,7 +120,9 @@ There are alternative behaviors available for both Text views. For the label, be
 - appear in the center of the knob
 - appear above the value in a smaller font
 
-The value Text view can be configured to always show even when not the knob value is not changing.
+The value Text view can be configured to always show even when not the knob value is not changing. These are set with
+`knob.labelBehavior` and `knob.valueBehavior`. Always showing the value cannot be combined with swapping, so a
+`valueBehavior` of `.alwaysShow` becomes `.showWhenChanging` when `labelBehavior` is `.swapWithValue`.
 
 # Demo App
 

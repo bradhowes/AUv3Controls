@@ -22,7 +22,7 @@ struct CustomValueEditor: ViewModifier {
       config = .classic
     }
     config = config.alert { $0.titleColor(.gray) }
-    return config.button { $0.tintColor(theme.textColor) }
+    return config.button { $0.tintColor(theme.colors.text) }
   }
 
   func body(content: Content) -> some View {
@@ -89,7 +89,7 @@ private struct AlertContent: View {
       .focused($isFocused)
       .numericValueEditing(value: $value, valueEditorInfo: valueEditorInfo)
       .font(.body)
-      .foregroundColor(theme.textColor)
+      .foregroundColor(theme.colors.text)
       .padding(4)
       .background {
         RoundedRectangle(cornerRadius: 8)

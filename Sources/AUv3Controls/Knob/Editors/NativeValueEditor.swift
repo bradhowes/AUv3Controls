@@ -30,7 +30,7 @@ struct NativeValueEditor: ViewModifier {
         VStack(spacing: 16) {
           if let valueEditorInfo {
             Text(valueEditorInfo.displayName)
-              .foregroundStyle(theme.textColor)
+              .foregroundStyle(theme.colors.text)
             TextField("New Value", text: $value)
               .focused($focusState)
               .numericValueEditing(value: $value, valueEditorInfo: valueEditorInfo)
@@ -93,7 +93,7 @@ struct ThemedButtonStyle: ButtonStyle {
     configuration.label
       .font(.headline)
       .padding(10)
-      .foregroundColor(theme.color(tag: tag))
+      .foregroundColor(theme.colors.color(for: tag))
       .background(configuration.isPressed ? pressedColor : backgroundColor)
       .cornerRadius(5)
   }

@@ -87,7 +87,7 @@ final class DualityTests: XCTestCase {
   func testRemoteFloatValueChanged() async throws {
     let ctx = Context()
     _ = await ctx.floatStore.withExhaustivity(.off) {
-      await ctx.floatStore.send(.startValueObservation(debounceMilliseconds: ctx.theme.controlValueChangeDebounce))
+      await ctx.floatStore.send(.startValueObservation(debounceMilliseconds: ctx.theme.knob.valueChangeDebounce))
     }
 
     ctx.floatParam.setValue(0.0, originator: nil)
@@ -105,7 +105,7 @@ final class DualityTests: XCTestCase {
       $0.track.norm = 0.01
     }
 
-    await ctx.clock.advance(by: .milliseconds(Theme.defaultControlShowValueDuration))
+    await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
     ctx.floatParam.setValue(12.5, originator: nil)
 
@@ -115,7 +115,7 @@ final class DualityTests: XCTestCase {
 
     await ctx.floatStore.receive(.valueChanged(12.5))
 
-    await ctx.clock.advance(by: .milliseconds(Theme.defaultControlShowValueDuration))
+    await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
     await ctx.floatStore.receive(.title(.valueChanged(12.5))) {
       $0.title.value = 12.5
@@ -134,7 +134,7 @@ final class DualityTests: XCTestCase {
 
     await ctx.floatStore.receive(.valueChanged(100.0))
 
-    await ctx.clock.advance(by: .milliseconds(Theme.defaultControlShowValueDuration))
+    await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
     await ctx.floatStore.receive(.title(.valueChanged(100))) {
       $0.title.formattedValue = "100"
@@ -160,7 +160,7 @@ final class DualityTests: XCTestCase {
   func testStateSetValue() async throws {
     let ctx = Context()
     _ = await ctx.floatStore.withExhaustivity(.off) {
-      await ctx.floatStore.send(.startValueObservation(debounceMilliseconds: ctx.theme.controlValueChangeDebounce))
+      await ctx.floatStore.send(.startValueObservation(debounceMilliseconds: ctx.theme.knob.valueChangeDebounce))
     }
 
     await ctx.floatStore.send(.setValue(100.0))
@@ -174,7 +174,7 @@ final class DualityTests: XCTestCase {
       $0.track.norm = 1.0
     }
 
-    await ctx.clock.advance(by: .milliseconds(Theme.defaultControlShowValueDuration))
+    await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
     await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
@@ -191,7 +191,7 @@ final class DualityTests: XCTestCase {
       $0.track.norm = 0.5
     }
 
-    await ctx.clock.advance(by: .milliseconds(Theme.defaultControlShowValueDuration))
+    await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
     await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
@@ -212,7 +212,7 @@ final class DualityTests: XCTestCase {
     @Shared(.valueEditorInfo) var valueEditorInfo
 
     _ = await ctx.floatStore.withExhaustivity(.off) {
-      await ctx.floatStore.send(.startValueObservation(debounceMilliseconds: ctx.theme.controlValueChangeDebounce))
+      await ctx.floatStore.send(.startValueObservation(debounceMilliseconds: ctx.theme.knob.valueChangeDebounce))
     }
 
     await ctx.floatStore.send(.setValue(1.23))
@@ -226,7 +226,7 @@ final class DualityTests: XCTestCase {
       $0.track.norm = 0.0123
     }
 
-    await ctx.clock.advance(by: .milliseconds(Theme.defaultControlShowValueDuration))
+    await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
     $valueEditorInfo.withLock {
       $0 = ValueEditorInfo(
@@ -238,7 +238,7 @@ final class DualityTests: XCTestCase {
       )
     }
 
-    await ctx.clock.advance(by: .milliseconds(Theme.defaultControlShowValueDuration))
+    await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
     await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""

@@ -3,196 +3,128 @@
 import AudioUnit
 import SwiftUI
 
-/// Shared attributes for controls that represents some theme of an app/view.
+/**
+ Shared attributes for controls that represents some theme of an app/view. Attributes are grouped by what they affect:
+
+ - ``colors`` -- colors for all controls and the value editor
+ - ``fonts`` -- fonts for the text shown by knobs and toggles
+ - ``knob`` -- geometry, interaction, and timing of knob controls
+ - ``toggle`` -- appearance of toggle controls
+ */
 public struct Theme: Sendable, Equatable {
-
-  /// Default value for `controlShowValueDuration`
-  static let defaultControlShowValueDuration = 1250
-  /// Default value for `controlValueChangeDebounce`
-  static let defaultControlValueChangeDebounce = 10
-
-  /**
-   Options for how the Knob label appears along with the value.
-   */
-  public enum KnobLabelBehavior: Sendable, Equatable {
-    /// Show the label in the center of the knob
-    case showInKnob
-    /// Show the label when the value appears, but above the value text and in a smaller font
-    case showWithValue
-    /// Swap with the value when the value appears. Swaps back after a short delay.
-    case swapWithValue
-  }
-
-  /**
-   Options for how the Knob's value appears along with the value.
-   */
-  public enum KnobValueBehavior: Sendable, Equatable {
-    /// Always show the value even when it is not changing.
-    case alwaysShow // NOTE: cannot be used with KnobLabelBehavior.swapWithValue
-    /// Only show the value when it has changed.
-    case showWhenChanging
-  }
 
   /// The bundle to use for color assets.
   public let bundle: Bundle?
   /// The prefix to use when building names for the color assets.
   public let prefix: String
-  /// How long to show the value in the knob's label in milliseconds
-  public var controlShowValueDuration: Int = Self.defaultControlShowValueDuration
-  /// How long in milliseconds to wait for AUParameter value changes to settle before updating a knob
-  public var controlValueChangeDebounce: Int = Self.defaultControlValueChangeDebounce
-  /**
-   How much travel is needed to change the knob from `minimumValue` to `maximumValue`.
-   By default this is 2x the `controlSize` value. Setting it to 4 will require 4x the `controlSize` distance
-   to go from `minimumValue` to `maximumValue`, thus making it more sensitive in general.
-   */
-  public var touchSensitivity: Double
-  /// The background color to use when drawing the control
-  public var controlBackgroundColor: Color = .clear
-  /// The foreground color to use when drawing the control
-  public var controlForegroundColor: Color = .clear
-  /// The color of any text components of the control
-  public var textColor: Color = .clear
-  /// The background color to use for the value editor box
-  public var editorBackgroundColor: Color = .clear
-  /// The color to use for the Cancel button in the editor box
-  public var editorCancelButtonColor: Color = .clear
-  /// The color to use for the OK button in the editor box
-  public var editorOKButtonColor: Color = .clear
-  /// The font to use for the indicator image of a toggle control
-  public var toggleIndicatorFont: Font = .callout
-  /// The knob label behavior to use.
-  public var knobLabelBehavior: KnobLabelBehavior { didSet { validateBehaviors() } }
-  /// The knob value behavior to use.
-  public var knobValueBehavior: KnobValueBehavior { didSet { validateBehaviors() } }
-  /// The font to use for Knob labels
-  public var labelFont: Font = .headline
-  /// The font weight to use for Knob labels
-  public var labelWeight: Font.Weight = .semibold
-  /// The font to use for Knob values.
-  public var valueFont: Font = .callout
-  /// The font weight to use for Knob values
-  public var valueWeight: Font.Weight = .regular
-  /// The indicator to use for a toggle control when the value is `true`
-  public var toggleOnIndicatorSystemName: String = "circle.inset.filled"
-  /// The indicator to use for a toggle control when the value is `false`
-  public var toggleOffIndicatorSystemName: String = "circle"
-  /// Stroke style to use when drawing the control track (backgound)
-  public var controlTrackStrokeStyle: StrokeStyle
-  /// Stroke style to use when drawiing the control value indicator (foreground)
-  public var controlValueStrokeStyle: StrokeStyle
-  /// The line width of the value stroke style
-  public var controlValueStrokeLineWidth: Double { self.controlValueStrokeStyle.lineWidth }
-  /// Half of the line width of the value stroke style
-  public var controlValueStrokeLineWidthHalf: Double { controlValueStrokeLineWidth / 2 }
-  /// The vertical spacing between the knob control and the title below it. Negative values move the title up into the
-  /// space below the open end of the knob's track.
-  public var controlTitleGap: Double
-  /// The length of the indicator at the end of the progress track. Currently, all indicators point towards the center of the
-  /// track, and negative values are disregarded. The value is never less than `controlValueStrokeLineWidthHalf` so that there
-  /// are no visual artifacts at the turn of the indicator. The clamping happens when the value is read, so it stays correct
-  /// if `controlValueStrokeStyle` changes after this is set.
-  public var controlIndicatorLength: Double {
-    get { max(requestedControlIndicatorLength, controlValueStrokeLineWidthHalf) }
-    set { requestedControlIndicatorLength = newValue }
-  }
-  /// The indicator length as given by the user, before clamping.
-  private var requestedControlIndicatorLength: Double
-  /// Starting angle for the Knob track
-  public var controlIndicatorStartAngle: Angle {
-    didSet {
-      controlIndicatorStartAngleNormalized = controlIndicatorStartAngle.normalized
-    }
-  }
-  /// Normalized starting angle value for the knob track
-  private(set) public var controlIndicatorStartAngleNormalized: Double
-  /// Ending angle for the Knob track
-  public var controlIndicatorEndAngle: Angle {
-    didSet {
-      self.controlIndicatorEndAngleNormalized = controlIndicatorEndAngle.normalized
-    }
-  }
-  /// Normalized ending angle for the knob track
-  private(set) public var controlIndicatorEndAngleNormalized: Double
-
-  public var controlIndicatorStartEndSpanRadians: Double {
-    controlIndicatorEndAngle.radians - controlIndicatorStartAngle.radians
-  }
+  /// The colors to use for the controls and the value editor
+  public var colors: Colors
+  /// The fonts to use for the text components of the controls
+  public var fonts: Fonts
+  /// The attributes of knob controls
+  public var knob: Knob
+  /// The attributes of toggle controls
+  public var toggle: Toggle
 
   /**
-   Percentage of `controlDiameter` where a touch/mouse event will perform maximum value change. This defines a
-   vertical region in the middle of the view. Events outside of this region will have finer sensitivity and control
-   over value changes.
-   */
-  public var maxChangeRegionWidthPercentage: Double
+   Initialize instance. Default colors come from color assets in `bundle` if found, otherwise from built-in defaults
+   that adapt to the light/dark appearance of the views that display them.
 
-  /**
-   Initialize instance. Default colors adapt to the light/dark appearance of the views that display them.
-
-   - parameter prefix a string to prepend to predefined asset names
-   - parameter bundle the Bundle to use for assets
-   - parameter controlTrackStrokeStyle the stroke style to use when drawing the background track of a knob
-   - parameter controlValueStrokeStyle the stroke style to use when drawing the value track of a knob
-   - parameter controlIndicatorLength the length of the indicator line
-   - parameter controlTitleGap vertical spacing between the control arcs and the title (negative values overlap)
-   - parameter controlIndicatorStartAngle the start angle of the control arc
-   - parameter controlIndicatorEndAngle the end angle of the control arc
-   - parameter toggleIndicatorFont the font to use for the indicator image of a toggle control
-   - parameter touchSensitivity multiples of control height necessary to change the value from `minimumValue` to `maximumValue`
-   - parameter maxChangeRegionWidthPercentage fraction of control width that will operate with max `touchSensitivity`
+   - parameter prefix: a string to prepend to predefined asset names
+   - parameter bundle: the Bundle to use for color assets
+   - parameter fonts: the fonts to use for the text components of the controls
+   - parameter knob: the attributes of knob controls
+   - parameter toggle: the attributes of toggle controls
    */
   public init(
     prefix: String = "",
     bundle: Bundle? = nil,
-    controlTrackStrokeStyle: StrokeStyle = .init(lineWidth: 10.0, lineCap: .round),
-    controlValueStrokeStyle: StrokeStyle = .init(lineWidth: 10.0, lineCap: .round),
-    controlIndicatorLength: Double = 16.0,
-    controlTitleGap: Double = -8.0,
-    controlIndicatorStartAngle: Angle = Angle(degrees: 40.0),
-    controlIndicatorEndAngle: Angle = Angle(degrees: 320.0),
-    toggleIndicatorFont: Font = .callout,
-    touchSensitivity: Double = 2.0,
-    maxChangeRegionWidthPercentage: Double = 0.1,
-    knobLabelBehavior: KnobLabelBehavior = .swapWithValue,
-    knobValueBehavior: KnobValueBehavior = .showWhenChanging
+    fonts: Fonts = .init(),
+    knob: Knob = .init(),
+    toggle: Toggle = .init()
   ) {
     self.bundle = bundle
     self.prefix = prefix
-    self.controlTrackStrokeStyle = controlTrackStrokeStyle
-    self.controlValueStrokeStyle = controlValueStrokeStyle
-    self.requestedControlIndicatorLength = controlIndicatorLength
-    self.controlTitleGap = controlTitleGap
-    self.toggleIndicatorFont = toggleIndicatorFont
-    self.touchSensitivity = touchSensitivity
-    self.maxChangeRegionWidthPercentage = maxChangeRegionWidthPercentage
-
-    self.knobLabelBehavior = knobLabelBehavior
-    self.knobValueBehavior = knobValueBehavior
-
-    self.controlIndicatorStartAngle = controlIndicatorStartAngle
-    self.controlIndicatorEndAngle = controlIndicatorEndAngle
-    self.controlIndicatorStartAngleNormalized = controlIndicatorStartAngle.normalized
-    self.controlIndicatorEndAngleNormalized = controlIndicatorEndAngle.normalized
-
-    validateBehaviors()
-
-    self.controlBackgroundColor = taggedColor(
-      .controlBackgroundColor,
-      defaults: [
-        Color.gray.mix(with: Color.white, by: 0.5),
-        Color.black.mix(with: Color.white, by: 0.2)
-      ]
+    self.fonts = fonts
+    self.knob = knob
+    self.toggle = toggle
+    // Placeholder so that `taggedColor` can be called below
+    self.colors = .init(
+      controlBackground: .clear,
+      controlForeground: .clear,
+      text: .clear,
+      editorBackground: .clear,
+      editorCancelButton: .clear,
+      editorOKButton: .clear
     )
-    self.controlForegroundColor = taggedColor(.controlForegroundColor, default: Color.orange)
-    self.textColor = taggedColor(.textColor, default: Color.orange.mix(with: Color.black, by: 0.15))
-    self.editorBackgroundColor = taggedColor(.editorBackgroundColor, defaults: Color.gray.lighterDarker(by: 0.70))
-    self.editorCancelButtonColor = taggedColor(.editorCancelButtonColor, default: self.textColor)
-    self.editorOKButtonColor = taggedColor(.editorOKButtonColor, default: self.textColor)
+
+    let text = taggedColor(.textColor, default: Color.orange.mix(with: Color.black, by: 0.15))
+    self.colors = .init(
+      controlBackground: taggedColor(
+        .controlBackgroundColor,
+        defaults: [
+          Color.gray.mix(with: Color.white, by: 0.5),
+          Color.black.mix(with: Color.white, by: 0.2)
+        ]
+      ),
+      controlForeground: taggedColor(.controlForegroundColor, default: Color.orange),
+      text: text,
+      editorBackground: taggedColor(.editorBackgroundColor, defaults: Color.gray.lighterDarker(by: 0.70)),
+      editorCancelButton: taggedColor(.editorCancelButtonColor, default: text),
+      editorOKButton: taggedColor(.editorOKButtonColor, default: text)
+    )
   }
 }
 
+// MARK: - Colors
+
 extension Theme {
 
+  /// Colors used by the controls and the value editor.
+  public struct Colors: Sendable, Equatable {
+    /// The background color to use when drawing a control (the knob track)
+    public var controlBackground: Color
+    /// The foreground color to use when drawing a control (the knob progress track and toggle indicator)
+    public var controlForeground: Color
+    /// The color of any text components of a control
+    public var text: Color
+    /// The background color to use for the value editor box
+    public var editorBackground: Color
+    /// The color to use for the Cancel button in the editor box
+    public var editorCancelButton: Color
+    /// The color to use for the OK button in the editor box
+    public var editorOKButton: Color
+
+    public init(
+      controlBackground: Color,
+      controlForeground: Color,
+      text: Color,
+      editorBackground: Color,
+      editorCancelButton: Color,
+      editorOKButton: Color
+    ) {
+      self.controlBackground = controlBackground
+      self.controlForeground = controlForeground
+      self.text = text
+      self.editorBackground = editorBackground
+      self.editorCancelButton = editorCancelButton
+      self.editorOKButton = editorOKButton
+    }
+
+    /// Obtain the color for the given tag.
+    public func color(for tag: ColorTag) -> Color {
+      switch tag {
+      case .controlBackgroundColor: return controlBackground
+      case .controlForegroundColor: return controlForeground
+      case .editorBackgroundColor: return editorBackground
+      case .editorCancelButtonColor: return editorCancelButton
+      case .editorOKButtonColor: return editorOKButton
+      case .textColor: return text
+      }
+    }
+  }
+
+  /// Identifiers for the theme colors. The raw values are used to build the names of color assets.
   public enum ColorTag: String {
     case controlBackgroundColor
     case controlForegroundColor
@@ -202,6 +134,12 @@ extension Theme {
     case textColor
   }
 
+  /**
+   Obtain a color asset for the given tag, or the given default if the asset is not found.
+
+   - parameter tag: the tag of the color to look for
+   - parameter default: the color to use when the asset is not found
+   */
   public func taggedColor(_ tag: ColorTag, default: Color) -> Color {
     guard let bundle = bundle else { return `default` }
     return Color(named: colorAssetName(prefix: prefix, tag: tag), bundle: bundle) ?? `default`
@@ -221,42 +159,220 @@ extension Theme {
   private func colorAssetName(prefix: String, tag: ColorTag) -> String {
     return (prefix.isEmpty ? prefix : prefix + "_") + tag.rawValue
   }
+}
 
-  public func color(tag: ColorTag) -> Color {
-    switch tag {
-    case .controlBackgroundColor: return controlBackgroundColor
-    case .controlForegroundColor: return controlForegroundColor
-    case .editorBackgroundColor: return editorBackgroundColor
-    case .editorCancelButtonColor: return editorCancelButtonColor
-    case .editorOKButtonColor: return editorOKButtonColor
-    case .textColor: return textColor
-    }
-  }
+// MARK: - Fonts
 
-  private mutating func validateBehaviors() {
-    if knobLabelBehavior == .swapWithValue && knobValueBehavior == .alwaysShow {
-      knobValueBehavior = .showWhenChanging
+extension Theme {
+
+  /// Fonts used by the text components of knobs and toggles.
+  public struct Fonts: Sendable, Equatable {
+    /// The font to use for control labels (knob title and toggle label)
+    public var label: Font
+    /// The font weight to use for control labels
+    public var labelWeight: Font.Weight
+    /// The font to use for knob values
+    public var value: Font
+    /// The font weight to use for knob values
+    public var valueWeight: Font.Weight
+
+    public init(
+      label: Font = .headline,
+      labelWeight: Font.Weight = .semibold,
+      value: Font = .callout,
+      valueWeight: Font.Weight = .regular
+    ) {
+      self.label = label
+      self.labelWeight = labelWeight
+      self.value = value
+      self.valueWeight = valueWeight
     }
   }
 }
 
+// MARK: - Knob
+
 extension Theme {
 
-  public func endTrim(for norm: Double) -> Double {
-    Angle(radians: norm * controlIndicatorStartEndSpanRadians + controlIndicatorStartAngle.radians).normalized
+  /// Attributes of knob controls.
+  public struct Knob: Sendable, Equatable {
+
+    /// Default value for `showValueDuration`
+    public static let defaultShowValueDuration = 1250
+    /// Default value for `valueChangeDebounce`
+    public static let defaultValueChangeDebounce = 10
+
+    /**
+     Options for how the Knob label appears along with the value.
+     */
+    public enum LabelBehavior: Sendable, Equatable {
+      /// Show the label in the center of the knob
+      case showInKnob
+      /// Show the label when the value appears, but above the value text and in a smaller font
+      case showWithValue
+      /// Swap with the value when the value appears. Swaps back after a short delay.
+      case swapWithValue
+    }
+
+    /**
+     Options for how the Knob's value appears along with the value.
+     */
+    public enum ValueBehavior: Sendable, Equatable {
+      /// Always show the value even when it is not changing.
+      case alwaysShow // NOTE: cannot be used with LabelBehavior.swapWithValue
+      /// Only show the value when it has changed.
+      case showWhenChanging
+    }
+
+    /// The knob label behavior to use.
+    public var labelBehavior: LabelBehavior { didSet { validateBehaviors() } }
+    /// The knob value behavior to use. Forced to `.showWhenChanging` when `labelBehavior` is `.swapWithValue`.
+    public var valueBehavior: ValueBehavior { didSet { validateBehaviors() } }
+    /// How long to show the value in the knob's label in milliseconds
+    public var showValueDuration: Int
+    /// How long in milliseconds to wait for AUParameter value changes to settle before updating a knob
+    public var valueChangeDebounce: Int
+    /**
+     How much travel is needed to change the knob from `minimumValue` to `maximumValue`.
+     By default this is 2x the `controlSize` value. Setting it to 4 will require 4x the `controlSize` distance
+     to go from `minimumValue` to `maximumValue`, thus making it more sensitive in general.
+     */
+    public var touchSensitivity: Double
+    /**
+     Percentage of `controlDiameter` where a touch/mouse event will perform maximum value change. This defines a
+     vertical region in the middle of the view. Events outside of this region will have finer sensitivity and control
+     over value changes.
+     */
+    public var maxChangeRegionWidthPercentage: Double
+    /// Stroke style to use when drawing the knob track (background)
+    public var trackStrokeStyle: StrokeStyle
+    /// Stroke style to use when drawing the knob value indicator (foreground)
+    public var valueStrokeStyle: StrokeStyle
+    /// The line width of the value stroke style
+    public var valueStrokeLineWidth: Double { valueStrokeStyle.lineWidth }
+    /// Half of the line width of the value stroke style
+    public var valueStrokeLineWidthHalf: Double { valueStrokeLineWidth / 2 }
+    /// The vertical spacing between the knob and the title below it. Negative values move the title up into the
+    /// space below the open end of the knob's track.
+    public var titleGap: Double
+    /// The length of the indicator at the end of the progress track. Currently, all indicators point towards the center
+    /// of the track, and negative values are disregarded. The value is never less than `valueStrokeLineWidthHalf` so
+    /// that there are no visual artifacts at the turn of the indicator. The clamping happens when the value is read,
+    /// so it stays correct if `valueStrokeStyle` changes after this is set.
+    public var indicatorLength: Double {
+      get { max(requestedIndicatorLength, valueStrokeLineWidthHalf) }
+      set { requestedIndicatorLength = newValue }
+    }
+    /// The indicator length as given by the user, before clamping.
+    private var requestedIndicatorLength: Double
+    /// Starting angle for the knob track
+    public var startAngle: Angle { didSet { startAngleNormalized = startAngle.normalized } }
+    /// Normalized starting angle value for the knob track
+    private(set) public var startAngleNormalized: Double
+    /// Ending angle for the knob track
+    public var endAngle: Angle { didSet { endAngleNormalized = endAngle.normalized } }
+    /// Normalized ending angle for the knob track
+    private(set) public var endAngleNormalized: Double
+    /// The span of the knob track in radians
+    public var spanRadians: Double { endAngle.radians - startAngle.radians }
+
+    /**
+     Initialize instance.
+
+     - parameter labelBehavior: how the knob label appears along with the value
+     - parameter valueBehavior: when the knob value appears
+     - parameter showValueDuration: how long to show the value in milliseconds
+     - parameter valueChangeDebounce: how long to wait for AUParameter value changes to settle in milliseconds
+     - parameter touchSensitivity: multiples of control height necessary to change the value from `minimumValue` to
+     `maximumValue`
+     - parameter maxChangeRegionWidthPercentage: fraction of control width that will operate with max `touchSensitivity`
+     - parameter trackStrokeStyle: the stroke style to use when drawing the background track of a knob
+     - parameter valueStrokeStyle: the stroke style to use when drawing the value track of a knob
+     - parameter titleGap: vertical spacing between the knob and the title (negative values overlap)
+     - parameter indicatorLength: the length of the indicator line
+     - parameter startAngle: the start angle of the knob track
+     - parameter endAngle: the end angle of the knob track
+     */
+    public init(
+      labelBehavior: LabelBehavior = .swapWithValue,
+      valueBehavior: ValueBehavior = .showWhenChanging,
+      showValueDuration: Int = Self.defaultShowValueDuration,
+      valueChangeDebounce: Int = Self.defaultValueChangeDebounce,
+      touchSensitivity: Double = 2.0,
+      maxChangeRegionWidthPercentage: Double = 0.1,
+      trackStrokeStyle: StrokeStyle = .init(lineWidth: 10.0, lineCap: .round),
+      valueStrokeStyle: StrokeStyle = .init(lineWidth: 10.0, lineCap: .round),
+      titleGap: Double = -8.0,
+      indicatorLength: Double = 16.0,
+      startAngle: Angle = Angle(degrees: 40.0),
+      endAngle: Angle = Angle(degrees: 320.0)
+    ) {
+      self.labelBehavior = labelBehavior
+      self.valueBehavior = valueBehavior
+      self.showValueDuration = showValueDuration
+      self.valueChangeDebounce = valueChangeDebounce
+      self.touchSensitivity = touchSensitivity
+      self.maxChangeRegionWidthPercentage = maxChangeRegionWidthPercentage
+      self.trackStrokeStyle = trackStrokeStyle
+      self.valueStrokeStyle = valueStrokeStyle
+      self.titleGap = titleGap
+      self.requestedIndicatorLength = indicatorLength
+      self.startAngle = startAngle
+      self.startAngleNormalized = startAngle.normalized
+      self.endAngle = endAngle
+      self.endAngleNormalized = endAngle.normalized
+      // Property observers do not fire during init
+      validateBehaviors()
+    }
+
+    /// Obtain the normalized end of the progress track for the given knob value.
+    public func endTrim(for norm: Double) -> Double {
+      Angle(radians: norm * spanRadians + startAngle.radians).normalized
+    }
+
+    /**
+     Obtain the rotation to apply to the knob's value indicator so that it sits at the end of the progress track.
+
+     Track angles are measured clockwise from the bottom of the knob, while the indicator path is drawn at the left
+     edge of the knob (90° from the bottom), hence the 90° adjustment.
+
+     - parameter norm: the normalized value of the knob (0.0 - 1.0)
+     - returns: the rotation to apply to the indicator path
+     */
+    public func indicatorRotation(for norm: Double) -> Angle {
+      Angle(radians: norm * spanRadians + startAngle.radians) - .degrees(90)
+    }
+
+    private mutating func validateBehaviors() {
+      if labelBehavior == .swapWithValue && valueBehavior == .alwaysShow {
+        valueBehavior = .showWhenChanging
+      }
+    }
   }
+}
 
-  /**
-   Obtain the rotation to apply to the knob's value indicator so that it sits at the end of the progress track.
+// MARK: - Toggle
 
-   Track angles are measured clockwise from the bottom of the knob, while the indicator path is drawn at the left
-   edge of the knob (90° from the bottom), hence the 90° adjustment.
+extension Theme {
 
-   - parameter norm: the normalized value of the knob (0.0 - 1.0)
-   - returns: the rotation to apply to the indicator path
-   */
-  public func indicatorRotation(for norm: Double) -> Angle {
-    Angle(radians: norm * controlIndicatorStartEndSpanRadians + controlIndicatorStartAngle.radians) - .degrees(90)
+  /// Attributes of toggle controls.
+  public struct Toggle: Sendable, Equatable {
+    /// The SF Symbol to use for the indicator when the value is `true`
+    public var onIndicatorSystemName: String
+    /// The SF Symbol to use for the indicator when the value is `false`
+    public var offIndicatorSystemName: String
+    /// The font to use for the indicator image
+    public var indicatorFont: Font
+
+    public init(
+      onIndicatorSystemName: String = "circle.inset.filled",
+      offIndicatorSystemName: String = "circle",
+      indicatorFont: Font = .callout
+    ) {
+      self.onIndicatorSystemName = onIndicatorSystemName
+      self.offIndicatorSystemName = offIndicatorSystemName
+      self.indicatorFont = indicatorFont
+    }
   }
 }
 
@@ -278,24 +394,24 @@ extension Color {
 #if DEBUG
 
 #Preview {
-  let theme = Theme()
+  let colors = Theme().colors
   VStack {
     ZStack {
       VStack {
-        Text("controlBackgroundColor")
-          .foregroundStyle(theme.controlBackgroundColor)
-        Text("controlForegroundColor")
-          .foregroundStyle(theme.controlForegroundColor)
-        Text("textColor")
-          .foregroundStyle(theme.textColor)
-        Text("editorBackgroundColor")
-          .foregroundStyle(theme.editorBackgroundColor)
-        Text("editorCancelButtonColor")
-          .foregroundStyle(theme.editorCancelButtonColor)
-          .background(theme.editorBackgroundColor)
-        Text("editorOKButtonColor")
-          .foregroundStyle(theme.editorOKButtonColor)
-          .background(theme.editorBackgroundColor)
+        Text("controlBackground")
+          .foregroundStyle(colors.controlBackground)
+        Text("controlForeground")
+          .foregroundStyle(colors.controlForeground)
+        Text("text")
+          .foregroundStyle(colors.text)
+        Text("editorBackground")
+          .foregroundStyle(colors.editorBackground)
+        Text("editorCancelButton")
+          .foregroundStyle(colors.editorCancelButton)
+          .background(colors.editorBackground)
+        Text("editorOKButton")
+          .foregroundStyle(colors.editorOKButton)
+          .background(colors.editorBackground)
       }
     }
   }

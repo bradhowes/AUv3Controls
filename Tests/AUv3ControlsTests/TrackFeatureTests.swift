@@ -12,7 +12,7 @@ private final class Context {
   var theme: Theme
   let store: TestStore<TrackFeature.State, TrackFeature.Action>
 
-  init(touchSensitivity: Double = Theme().touchSensitivity) {
+  init(touchSensitivity: Double = Theme().knob.touchSensitivity) {
     let param = AUParameterTree.createParameter(
       withIdentifier: "RELEASE",
       name: "Release",
@@ -25,7 +25,7 @@ private final class Context {
       dependentParameters: nil
     )
     self.param = param
-    self.theme = Theme(touchSensitivity: touchSensitivity)
+    self.theme = Theme(knob: .init(touchSensitivity: touchSensitivity))
     store = TestStore(
       initialState: TrackFeature.State(
         normValueTransform: .init(parameter: param),
@@ -180,7 +180,7 @@ final class TrackFeatureTests: XCTestCase {
   @MainActor
   func testSmallRotatedArcIndicatorAtMiddle() async throws {
     let ctx = Context()
-    ctx.theme = Theme(controlIndicatorStartAngle: Angle(degrees: 0.0), controlIndicatorEndAngle: Angle(degrees: 80.0));
+    ctx.theme = Theme(knob: .init(startAngle: Angle(degrees: 0.0), endAngle: Angle(degrees: 80.0)));
 
     struct MyView: SwiftUI.View {
       @State var context: Context
@@ -212,7 +212,7 @@ final class TrackFeatureTests: XCTestCase {
   @MainActor
   func testLargeRotatedArcIndicatorAtMiddle() async throws {
     let ctx = Context()
-    ctx.theme = Theme(controlIndicatorStartAngle: Angle(degrees: 0.0), controlIndicatorEndAngle: Angle(degrees: 280.0));
+    ctx.theme = Theme(knob: .init(startAngle: Angle(degrees: 0.0), endAngle: Angle(degrees: 280.0)));
 
     struct MyView: SwiftUI.View {
       @State var context: Context
@@ -246,7 +246,7 @@ final class TrackFeatureTests: XCTestCase {
     let ctx = Context()
 
     struct MyView: SwiftUI.View {
-      let theme = Theme(controlValueStrokeStyle: .init(lineWidth: 4.0, lineCap: .round))
+      let theme = Theme(knob: .init(valueStrokeStyle: .init(lineWidth: 4.0, lineCap: .round)))
       @State var store: StoreOf<TrackFeature>
       
       var body: some SwiftUI.View {

@@ -22,7 +22,7 @@ public struct NamedKnobCollectionTitleOnOff<T1: View, T2: View>: View {
   public var body: some View {
     VStack(alignment: .leading, spacing: 16) {
       Text(title)
-        .foregroundStyle(theme.controlForegroundColor)
+        .foregroundStyle(theme.colors.controlForeground)
       onOffToggleView
       globalLockToggleView
     }

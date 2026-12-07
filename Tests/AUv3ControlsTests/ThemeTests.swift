@@ -7,60 +7,60 @@ final class ThemeTests: XCTestCase {
 
   func testInit() {
     var theme = Theme()
-    XCTAssertEqual(16.0, theme.controlIndicatorLength)
+    XCTAssertEqual(16.0, theme.knob.indicatorLength)
 
-    theme.controlIndicatorLength = 12.34
-    XCTAssertEqual(12.34, theme.controlIndicatorLength)
+    theme.knob.indicatorLength = 12.34
+    XCTAssertEqual(12.34, theme.knob.indicatorLength)
 
-    theme.controlIndicatorStartAngle = .degrees(90)
-    XCTAssertEqual(0.888888, theme.controlIndicatorEndAngleNormalized, accuracy: 0.00001)
+    theme.knob.startAngle = .degrees(90)
+    XCTAssertEqual(0.888888, theme.knob.endAngleNormalized, accuracy: 0.00001)
 
-    theme.controlIndicatorEndAngle = .degrees(-34)
-    XCTAssertEqual(0.9055555555555556, theme.controlIndicatorEndAngleNormalized, accuracy: 0.00001)
+    theme.knob.endAngle = .degrees(-34)
+    XCTAssertEqual(0.9055555555555556, theme.knob.endAngleNormalized, accuracy: 0.00001)
 
-    XCTAssertEqual(-2.1642082724729685, theme.controlIndicatorStartEndSpanRadians)
-    XCTAssertEqual(0.25, theme.endTrim(for: 0.0))
+    XCTAssertEqual(-2.1642082724729685, theme.knob.spanRadians)
+    XCTAssertEqual(0.25, theme.knob.endTrim(for: 0.0))
   }
 
   func testDefaults() {
     let theme = Theme()
-    XCTAssertEqual(-8.0, theme.controlTitleGap)
-    XCTAssertEqual(Theme.defaultControlShowValueDuration, theme.controlShowValueDuration)
-    XCTAssertEqual(Theme.defaultControlValueChangeDebounce, theme.controlValueChangeDebounce)
+    XCTAssertEqual(-8.0, theme.knob.titleGap)
+    XCTAssertEqual(Theme.Knob.defaultShowValueDuration, theme.knob.showValueDuration)
+    XCTAssertEqual(Theme.Knob.defaultValueChangeDebounce, theme.knob.valueChangeDebounce)
   }
 
   func testIndicatorLengthClamping() {
     // Clamped to half of the default 10.0 stroke width
-    XCTAssertEqual(5.0, Theme(controlIndicatorLength: 2.0).controlIndicatorLength)
+    XCTAssertEqual(5.0, Theme(knob: .init(indicatorLength: 2.0)).knob.indicatorLength)
 
     var theme = Theme()
-    theme.controlIndicatorLength = 3.0
-    XCTAssertEqual(5.0, theme.controlIndicatorLength)
+    theme.knob.indicatorLength = 3.0
+    XCTAssertEqual(5.0, theme.knob.indicatorLength)
 
-    theme.controlIndicatorLength = 8.0
-    XCTAssertEqual(8.0, theme.controlIndicatorLength)
+    theme.knob.indicatorLength = 8.0
+    XCTAssertEqual(8.0, theme.knob.indicatorLength)
 
     // Widening the stroke after setting the length must still clamp
-    theme.controlValueStrokeStyle = StrokeStyle(lineWidth: 20.0)
-    XCTAssertEqual(10.0, theme.controlIndicatorLength)
+    theme.knob.valueStrokeStyle = StrokeStyle(lineWidth: 20.0)
+    XCTAssertEqual(10.0, theme.knob.indicatorLength)
 
     // Narrowing it again restores the requested length
-    theme.controlValueStrokeStyle = StrokeStyle(lineWidth: 4.0)
-    XCTAssertEqual(8.0, theme.controlIndicatorLength)
+    theme.knob.valueStrokeStyle = StrokeStyle(lineWidth: 4.0)
+    XCTAssertEqual(8.0, theme.knob.indicatorLength)
   }
 
   func testIndicatorRotation() {
     var theme = Theme()
     // Default 40°-320° track matches the original hard-coded `-50 + norm * 280` rotation
-    XCTAssertEqual(-50.0, theme.indicatorRotation(for: 0.0).degrees, accuracy: 0.00001)
-    XCTAssertEqual(90.0, theme.indicatorRotation(for: 0.5).degrees, accuracy: 0.00001)
-    XCTAssertEqual(230.0, theme.indicatorRotation(for: 1.0).degrees, accuracy: 0.00001)
+    XCTAssertEqual(-50.0, theme.knob.indicatorRotation(for: 0.0).degrees, accuracy: 0.00001)
+    XCTAssertEqual(90.0, theme.knob.indicatorRotation(for: 0.5).degrees, accuracy: 0.00001)
+    XCTAssertEqual(230.0, theme.knob.indicatorRotation(for: 1.0).degrees, accuracy: 0.00001)
 
-    theme.controlIndicatorStartAngle = .degrees(90)
-    theme.controlIndicatorEndAngle = .degrees(270)
-    XCTAssertEqual(0.0, theme.indicatorRotation(for: 0.0).degrees, accuracy: 0.00001)
-    XCTAssertEqual(90.0, theme.indicatorRotation(for: 0.5).degrees, accuracy: 0.00001)
-    XCTAssertEqual(180.0, theme.indicatorRotation(for: 1.0).degrees, accuracy: 0.00001)
+    theme.knob.startAngle = .degrees(90)
+    theme.knob.endAngle = .degrees(270)
+    XCTAssertEqual(0.0, theme.knob.indicatorRotation(for: 0.0).degrees, accuracy: 0.00001)
+    XCTAssertEqual(90.0, theme.knob.indicatorRotation(for: 0.5).degrees, accuracy: 0.00001)
+    XCTAssertEqual(180.0, theme.knob.indicatorRotation(for: 1.0).degrees, accuracy: 0.00001)
   }
 
   func testAdaptiveColors() {
@@ -70,24 +70,24 @@ final class ThemeTests: XCTestCase {
     let theme = Theme()
     var env = EnvironmentValues()
     env.colorScheme = .light
-    let light = theme.controlBackgroundColor.resolve(in: env)
+    let light = theme.colors.controlBackground.resolve(in: env)
     env.colorScheme = .dark
-    let dark = theme.controlBackgroundColor.resolve(in: env)
+    let dark = theme.colors.controlBackground.resolve(in: env)
     XCTAssertNotEqual(light, dark)
   }
 
   func testValidatesBehaviorStates() {
-    var theme = Theme(knobLabelBehavior: .swapWithValue, knobValueBehavior: .alwaysShow)
-    XCTAssertEqual(theme.knobValueBehavior, .showWhenChanging)
+    var theme = Theme(knob: .init(labelBehavior: .swapWithValue, valueBehavior: .alwaysShow))
+    XCTAssertEqual(theme.knob.valueBehavior, .showWhenChanging)
 
-    theme.knobLabelBehavior = .showInKnob
-    theme.knobValueBehavior = .alwaysShow
-    XCTAssertEqual(theme.knobValueBehavior, .alwaysShow)
+    theme.knob.labelBehavior = .showInKnob
+    theme.knob.valueBehavior = .alwaysShow
+    XCTAssertEqual(theme.knob.valueBehavior, .alwaysShow)
 
-    theme.knobLabelBehavior = .swapWithValue
-    XCTAssertEqual(theme.knobValueBehavior, .showWhenChanging)
+    theme.knob.labelBehavior = .swapWithValue
+    XCTAssertEqual(theme.knob.valueBehavior, .showWhenChanging)
 
-    theme.knobValueBehavior = .alwaysShow
-    XCTAssertEqual(theme.knobValueBehavior, .showWhenChanging)
+    theme.knob.valueBehavior = .alwaysShow
+    XCTAssertEqual(theme.knob.valueBehavior, .showWhenChanging)
   }
 }

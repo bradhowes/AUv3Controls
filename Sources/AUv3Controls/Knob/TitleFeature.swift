@@ -22,9 +22,9 @@ public struct TitleFeature {
     public var showingValue: Bool { formattedValue != emptyValue }
     public let showValueCancelId = "ShowValueCancelId[\(UUID().uuidString)]"
     public var value: Double
-    public var knobLabelBehavior: Theme.KnobLabelBehavior = .swapWithValue
-    public var knobValueBehavior: Theme.KnobValueBehavior = .showWhenChanging
-    public var showValueMilliseconds: Int = Theme.defaultControlShowValueDuration
+    public var knobLabelBehavior: Theme.Knob.LabelBehavior = .swapWithValue
+    public var knobValueBehavior: Theme.Knob.ValueBehavior = .showWhenChanging
+    public var showValueMilliseconds: Int = Theme.Knob.defaultShowValueDuration
     @ObservationStateIgnored
     public let formatter: KnobValueFormatter
 
@@ -61,9 +61,9 @@ public struct TitleFeature {
 private extension TitleFeature {
 
   func configure(_ state: inout State, theme: Theme) -> Effect<Action> {
-    state.knobLabelBehavior = theme.knobLabelBehavior
-    state.knobValueBehavior = theme.knobValueBehavior
-    state.showValueMilliseconds = theme.controlShowValueDuration
+    state.knobLabelBehavior = theme.knob.labelBehavior
+    state.knobValueBehavior = theme.knob.valueBehavior
+    state.showValueMilliseconds = theme.knob.showValueDuration
     state.formattedValue = state.knobValueBehavior == .alwaysShow ? state.formatter.forDisplay(state.value) : state.emptyValue
     return .cancel(id: state.showValueCancelId)
   }
@@ -112,10 +112,10 @@ public struct TitleView: View {
   @Environment(\.auv3ControlsTheme) private var theme
 
   private var displayNameFont: Font {
-    store.showingValue ? .footnote : theme.labelFont
+    store.showingValue ? .footnote : theme.fonts.label
   }
   private var displayNameWeight: Font.Weight {
-    store.showingValue ? .regular : theme.labelWeight
+    store.showingValue ? .regular : theme.fonts.labelWeight
   }
 
   public init(store: StoreOf<TitleFeature>) {
@@ -124,7 +124,7 @@ public struct TitleView: View {
 
   public var body: some View {
     Group {
-      switch theme.knobLabelBehavior {
+      switch theme.knob.labelBehavior {
       case .showWithValue:
         ShownWithValue(store: store)
       case .swapWithValue:
@@ -133,7 +133,7 @@ public struct TitleView: View {
         OnlyShowValue(store: store)
       }
     }
-    .foregroundColor(theme.textColor)
+    .foregroundColor(theme.colors.text)
     .animation(.smooth, value: store.showingValue)
     .animation(.smooth, value: store.formattedValue)
     .onTapGesture(count: 1) {
@@ -161,8 +161,8 @@ struct OnlyShowValue: View {
   var body: some View {
     Group {
       Text(store.formattedValue)
-        .font(theme.valueFont)
-        .fontWeight(theme.valueWeight)
+        .font(theme.fonts.value)
+        .fontWeight(theme.fonts.valueWeight)
     }
     .onGeometryChange(for: CGSize.self) {
       $0.size
@@ -189,10 +189,10 @@ struct ShownWithValue: View {
   }
 
   private var displayNameFont: Font {
-    store.showingValue ? .footnote : theme.labelFont
+    store.showingValue ? .footnote : theme.fonts.label
   }
   private var displayNameWeight: Font.Weight {
-    store.showingValue ? .regular : theme.labelWeight
+    store.showingValue ? .regular : theme.fonts.labelWeight
   }
 
   var body: some View {
@@ -204,8 +204,8 @@ struct ShownWithValue: View {
       Text(store.formattedValue)
         .offset(y: !store.showingValue ? -height : 0.0)
         .transition(.move(edge: store.showingValue ? .top : .bottom))
-        .font(theme.valueFont)
-        .fontWeight(theme.valueWeight)
+        .font(theme.fonts.value)
+        .fontWeight(theme.fonts.valueWeight)
     }
     .onGeometryChange(for: CGSize.self) {
       $0.size
@@ -231,13 +231,13 @@ struct SwappedWithValue: View {
     ZStack {
       if store.showingValue {
         Text(store.formattedValue)
-          .font(theme.valueFont)
-          .fontWeight(theme.valueWeight)
+          .font(theme.fonts.value)
+          .fontWeight(theme.fonts.valueWeight)
           .transition(.move(edge: store.showingValue ? .top : .bottom))
       } else {
         Text(store.displayName)
-          .font(theme.labelFont)
-          .fontWeight(theme.labelWeight)
+          .font(theme.fonts.label)
+          .fontWeight(theme.fonts.labelWeight)
           .transition(.move(edge: store.showingValue ? .top : .bottom))
       }
     }

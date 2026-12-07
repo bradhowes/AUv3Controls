@@ -123,7 +123,7 @@ struct AmpEnvelopeView: View {
         }
       )
       .padding(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-      .border(theme.controlForegroundColor)
+      .border(theme.colors.controlForeground)
     }
   }
 }
@@ -150,7 +150,7 @@ struct ModEnvelopeView: View {
         }
       )
       .padding(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-      .border(theme.controlForegroundColor)
+      .border(theme.colors.controlForeground)
     }
   }
 }
@@ -161,17 +161,17 @@ public struct EnvelopeViews: View {
 
   private func theme(title: String) -> Theme {
     var theme = Theme()
-    theme.controlTrackStrokeStyle = StrokeStyle(lineWidth: 5, lineCap: .round)
-    theme.controlValueStrokeStyle = StrokeStyle(lineWidth: 3, lineCap: .round)
+    theme.knob.trackStrokeStyle = StrokeStyle(lineWidth: 5, lineCap: .round)
+    theme.knob.valueStrokeStyle = StrokeStyle(lineWidth: 3, lineCap: .round)
 
     if title == "Mod" {
-      theme.controlForegroundColor = theme.taggedColor(.controlForegroundColor, default: .red)
+      theme.colors.controlForeground = theme.taggedColor(.controlForegroundColor, default: .red)
       let defaultTextColor = Color.red.mix(with: Color.black, by: 0.15)
-      theme.textColor = theme.taggedColor(.textColor, default: defaultTextColor)
-      theme.editorCancelButtonColor = theme.taggedColor(.editorCancelButtonColor, default: defaultTextColor)
-      theme.editorOKButtonColor = theme.taggedColor(.editorOKButtonColor, default: defaultTextColor)
-      theme.toggleOnIndicatorSystemName = "arrowtriangle.down.fill"
-      theme.toggleOffIndicatorSystemName = "arrowtriangle.down"
+      theme.colors.text = theme.taggedColor(.textColor, default: defaultTextColor)
+      theme.colors.editorCancelButton = theme.taggedColor(.editorCancelButtonColor, default: defaultTextColor)
+      theme.colors.editorOKButton = theme.taggedColor(.editorOKButtonColor, default: defaultTextColor)
+      theme.toggle.onIndicatorSystemName = "arrowtriangle.down.fill"
+      theme.toggle.offIndicatorSystemName = "arrowtriangle.down"
     }
 
     return theme

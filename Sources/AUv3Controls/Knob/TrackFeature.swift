@@ -91,11 +91,11 @@ public struct TrackView: View {
 
   public var body: some View {
     ZStack {
-      if theme.knobLabelBehavior == .showInKnob {
+      if theme.knob.labelBehavior == .showInKnob {
         Text(store.displayName)
-          .font(theme.labelFont)
-          .fontWeight(theme.labelWeight)
-          .foregroundStyle(theme.textColor)
+          .font(theme.fonts.label)
+          .fontWeight(theme.fonts.labelWeight)
+          .foregroundStyle(theme.colors.text)
       }
       Circle()
         .fill(.clear)
@@ -118,8 +118,8 @@ public struct TrackView: View {
               gestureState.lastDrag = currentState.location
             } else {
               gestureState = .init(
-                dragScaling: 1.0 / (controlRadius * 2 * theme.touchSensitivity),
-                maxDragChangeRegionWidthHalf: max(4, controlRadius * theme.maxChangeRegionWidthPercentage / 2),
+                dragScaling: 1.0 / (controlRadius * 2 * theme.knob.touchSensitivity),
+                maxDragChangeRegionWidthHalf: max(4, controlRadius * theme.knob.maxChangeRegionWidthPercentage / 2),
                 lastDrag: currentState.location
               )
               store.send(.dragStarted(dragNorm(state: gestureState, previous: currentState.location, position: currentState.location)))
@@ -135,7 +135,7 @@ public struct TrackView: View {
           rotatedCircle
             .progressStroke(theme: theme, norm: store.norm)
           rotatedIndicator
-            .stroke(theme.controlForegroundColor, style: theme.controlValueStrokeStyle)
+            .stroke(theme.colors.controlForeground, style: theme.knob.valueStrokeStyle)
         }
         .animation(.smooth, value: store.norm)
     }
@@ -159,22 +159,22 @@ public struct TrackView: View {
   private var rotatedCircle: some Shape {
     Circle()
       .rotation(.degrees(-270))
-      .inset(by: theme.controlValueStrokeLineWidthHalf)
+      .inset(by: theme.knob.valueStrokeLineWidthHalf)
   }
 
   private var indicator: some Shape {
     var path = Path()
     // Starting point at the end of the progress track (once rotated)
-    path.move(to: .init(x: theme.controlValueStrokeLineWidthHalf, y: controlRadius))
+    path.move(to: .init(x: theme.knob.valueStrokeLineWidthHalf, y: controlRadius))
     // Ending point that is towards the center
-    path.addLine(to: .init(x: min(theme.controlIndicatorLength, controlRadius), y: controlRadius))
+    path.addLine(to: .init(x: min(theme.knob.indicatorLength, controlRadius), y: controlRadius))
     return path
   }
 
   private var rotatedIndicator: some Shape {
     return
       indicator
-      .rotation(theme.indicatorRotation(for: store.norm))
+      .rotation(theme.knob.indicatorRotation(for: store.norm))
   }
 }
 
@@ -182,18 +182,18 @@ extension Shape {
 
   fileprivate func trackStroke(theme: Theme) -> some View {
     return trim(
-      from: theme.controlIndicatorStartAngleNormalized,
-      to: theme.controlIndicatorEndAngleNormalized
+      from: theme.knob.startAngleNormalized,
+      to: theme.knob.endAngleNormalized
     )
-    .stroke(theme.controlBackgroundColor, style: theme.controlTrackStrokeStyle)
+    .stroke(theme.colors.controlBackground, style: theme.knob.trackStrokeStyle)
   }
 
   fileprivate func progressStroke(theme: Theme, norm: Double) -> some View {
     return trim(
-      from: theme.controlIndicatorStartAngleNormalized,
-      to: theme.endTrim(for: norm)
+      from: theme.knob.startAngleNormalized,
+      to: theme.knob.endTrim(for: norm)
     )
-    .stroke(theme.controlForegroundColor, style: theme.controlValueStrokeStyle)
+    .stroke(theme.colors.controlForeground, style: theme.knob.valueStrokeStyle)
   }
 }
 
