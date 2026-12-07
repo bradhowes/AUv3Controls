@@ -9,7 +9,7 @@ import XCTest
 @MainActor
 private final class Context {
   let param: AUParameter
-  let theme: Theme
+  var theme: Theme
   let store: TestStore<TrackFeature.State, TrackFeature.Action>
 
   init(touchSensitivity: Double = Theme().touchSensitivity) {
@@ -177,6 +177,70 @@ final class TrackFeatureTests: XCTestCase {
     }
   }
   
+  @MainActor
+  func testSmallRotatedArcIndicatorAtMiddle() async throws {
+    let ctx = Context()
+    ctx.theme = Theme(controlIndicatorStartAngle: Angle(degrees: 0.0), controlIndicatorEndAngle: Angle(degrees: 80.0));
+
+    struct MyView: SwiftUI.View {
+      @State var context: Context
+      @State var store: StoreOf<TrackFeature>
+
+      var body: some SwiftUI.View {
+        TrackView(store: store)
+          .auv3ControlsTheme(context.theme)
+      }
+    }
+
+    let view = MyView(
+      context: ctx,
+      store: Store(
+        initialState: .init(
+          normValueTransform: .init(parameter: ctx.param),
+          norm: 0.5,
+          displayName: ctx.param.displayName
+        )
+      ) {
+        TrackFeature()
+      })
+
+    try withSnapshotTesting(record: .failed) {
+      try assertSnapshot(matching: view)
+    }
+  }
+
+  @MainActor
+  func testLargeRotatedArcIndicatorAtMiddle() async throws {
+    let ctx = Context()
+    ctx.theme = Theme(controlIndicatorStartAngle: Angle(degrees: 0.0), controlIndicatorEndAngle: Angle(degrees: 280.0));
+
+    struct MyView: SwiftUI.View {
+      @State var context: Context
+      @State var store: StoreOf<TrackFeature>
+
+      var body: some SwiftUI.View {
+        TrackView(store: store)
+          .auv3ControlsTheme(context.theme)
+      }
+    }
+
+    let view = MyView(
+      context: ctx,
+      store: Store(
+        initialState: .init(
+          normValueTransform: .init(parameter: ctx.param),
+          norm: 0.5,
+          displayName: ctx.param.displayName
+        )
+      ) {
+        TrackFeature()
+      })
+
+    try withSnapshotTesting(record: .failed) {
+      try assertSnapshot(matching: view)
+    }
+  }
+
   @MainActor
   func testIndicatorStrokeWidth() async throws {
     let ctx = Context()

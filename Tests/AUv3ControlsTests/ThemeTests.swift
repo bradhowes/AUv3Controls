@@ -22,6 +22,20 @@ final class ThemeTests: XCTestCase {
     XCTAssertEqual(0.25, theme.endTrim(for: 0.0))
   }
 
+  func testIndicatorRotation() {
+    var theme = Theme()
+    // Default 40°-320° track matches the original hard-coded `-50 + norm * 280` rotation
+    XCTAssertEqual(-50.0, theme.indicatorRotation(for: 0.0).degrees, accuracy: 0.00001)
+    XCTAssertEqual(90.0, theme.indicatorRotation(for: 0.5).degrees, accuracy: 0.00001)
+    XCTAssertEqual(230.0, theme.indicatorRotation(for: 1.0).degrees, accuracy: 0.00001)
+
+    theme.controlIndicatorStartAngle = .degrees(90)
+    theme.controlIndicatorEndAngle = .degrees(270)
+    XCTAssertEqual(0.0, theme.indicatorRotation(for: 0.0).degrees, accuracy: 0.00001)
+    XCTAssertEqual(90.0, theme.indicatorRotation(for: 0.5).degrees, accuracy: 0.00001)
+    XCTAssertEqual(180.0, theme.indicatorRotation(for: 1.0).degrees, accuracy: 0.00001)
+  }
+
   func testControlForegroundGradient() {
     let theme = Theme()
     _ = theme.controlForegroundGradient(radius: 1.0)

@@ -174,7 +174,7 @@ public struct TrackView: View {
   private var rotatedIndicator: some Shape {
     return
       indicator
-      .rotation(.degrees(-50 + Double(store.norm) * 280))
+      .rotation(theme.indicatorRotation(for: store.norm))
   }
 }
 

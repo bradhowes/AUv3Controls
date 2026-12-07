@@ -260,6 +260,19 @@ extension Theme {
   public func endTrim(for norm: Double) -> Double {
     Angle(radians: norm * controlIndicatorStartEndSpanRadians + controlIndicatorStartAngle.radians).normalized
   }
+
+  /**
+   Obtain the rotation to apply to the knob's value indicator so that it sits at the end of the progress track.
+
+   Track angles are measured clockwise from the bottom of the knob, while the indicator path is drawn at the left
+   edge of the knob (90° from the bottom), hence the 90° adjustment.
+
+   - parameter norm: the normalized value of the knob (0.0 - 1.0)
+   - returns: the rotation to apply to the indicator path
+   */
+  public func indicatorRotation(for norm: Double) -> Angle {
+    Angle(radians: norm * controlIndicatorStartEndSpanRadians + controlIndicatorStartAngle.radians) - .degrees(90)
+  }
 }
 
 extension Color {
