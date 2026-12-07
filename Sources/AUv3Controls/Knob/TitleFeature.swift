@@ -64,12 +64,6 @@ private extension TitleFeature {
     state.knobLabelBehavior = theme.knobLabelBehavior
     state.knobValueBehavior = theme.knobValueBehavior
     state.showValueMilliseconds = theme.controlShowValueDuration
-
-    // .swapWithValue and .alwaysShow does not make sense
-    if theme.knobLabelBehavior == .swapWithValue {
-      state.knobValueBehavior = .showWhenChanging
-    }
-
     state.formattedValue = state.knobValueBehavior == .alwaysShow ? state.formatter.forDisplay(state.value) : state.emptyValue
     return .cancel(id: state.showValueCancelId)
   }

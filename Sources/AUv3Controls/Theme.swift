@@ -62,9 +62,9 @@ public struct Theme: Sendable, Equatable {
   /// The font to use for any text components of the control
   public var font: Font = .callout
   /// The knob label behavior to use.
-  public var knobLabelBehavior: KnobLabelBehavior
+  public var knobLabelBehavior: KnobLabelBehavior { didSet { validateBehaviors() } }
   /// The knob value behavior to use.
-  public var knobValueBehavior: KnobValueBehavior
+  public var knobValueBehavior: KnobValueBehavior { didSet { validateBehaviors() } }
   /// The font to use for Knob labels
   public var labelFont: Font = .headline
   /// The font weight to use for Knob labels
@@ -195,6 +195,8 @@ public struct Theme: Sendable, Equatable {
     self.controlIndicatorStartAngleNormalized = controlIndicatorStartAngle.normalized
     self.controlIndicatorEndAngleNormalized = controlIndicatorEndAngle.normalized
 
+    validateBehaviors()
+
     self.controlBackgroundColor = taggedColor(
       .controlBackgroundColor,
       defaults: [
@@ -243,6 +245,12 @@ extension Theme {
     case .editorCancelButtonColor: return editorCancelButtonColor
     case .editorOKButtonColor: return editorOKButtonColor
     case .textColor: return textColor
+    }
+  }
+
+  private mutating func validateBehaviors() {
+    if knobLabelBehavior == .swapWithValue && knobValueBehavior == .alwaysShow {
+      knobValueBehavior = .showWhenChanging
     }
   }
 }

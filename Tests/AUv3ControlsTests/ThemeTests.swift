@@ -31,4 +31,19 @@ final class ThemeTests: XCTestCase {
     let theme = Theme()
     _ = theme.controlBackgroundGradient(radius: 1.0)
   }
+
+  func testValidatesBehaviorStates() {
+    var theme = Theme(knobLabelBehavior: .swapWithValue, knobValueBehavior: .alwaysShow)
+    XCTAssertEqual(theme.knobValueBehavior, .showWhenChanging)
+
+    theme.knobLabelBehavior = .showInKnob
+    theme.knobValueBehavior = .alwaysShow
+    XCTAssertEqual(theme.knobValueBehavior, .alwaysShow)
+
+    theme.knobLabelBehavior = .swapWithValue
+    XCTAssertEqual(theme.knobValueBehavior, .showWhenChanging)
+
+    theme.knobValueBehavior = .alwaysShow
+    XCTAssertEqual(theme.knobValueBehavior, .showWhenChanging)
+  }
 }
