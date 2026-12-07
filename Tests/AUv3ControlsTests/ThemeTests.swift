@@ -36,6 +36,19 @@ final class ThemeTests: XCTestCase {
     XCTAssertEqual(180.0, theme.indicatorRotation(for: 1.0).degrees, accuracy: 0.00001)
   }
 
+  func testAdaptiveColors() {
+    // Adaptive colors must not break Theme equality
+    XCTAssertEqual(Theme(), Theme())
+
+    let theme = Theme()
+    var env = EnvironmentValues()
+    env.colorScheme = .light
+    let light = theme.controlBackgroundColor.resolve(in: env)
+    env.colorScheme = .dark
+    let dark = theme.controlBackgroundColor.resolve(in: env)
+    XCTAssertNotEqual(light, dark)
+  }
+
   func testControlForegroundGradient() {
     let theme = Theme()
     _ = theme.controlForegroundGradient(radius: 1.0)

@@ -157,12 +157,10 @@ struct ModEnvelopeView: View {
 
 public struct EnvelopeViews: View {
   private let synth = MockSynth()
-  @Environment(\.colorScheme) private var colorScheme
-
   public init() {}
 
   private func theme(title: String) -> Theme {
-    var theme = Theme(colorScheme: colorScheme)
+    var theme = Theme()
     theme.controlTrackStrokeStyle = StrokeStyle(lineWidth: 5, lineCap: .round)
     theme.controlValueStrokeStyle = StrokeStyle(lineWidth: 3, lineCap: .round)
 

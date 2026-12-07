@@ -115,6 +115,32 @@ extension Color {
   }
 }
 
+extension Color {
+
+  /**
+   Create a color that adapts to the color scheme of the view that displays it.
+
+   Unlike a color built from a dynamic `UIColor`/`NSColor` provider, two instances created with the same `light` and
+   `dark` colors compare as equal, so a `Theme` holding them remains `Equatable` in a meaningful way.
+
+   - parameter light: the color to use with the light appearance
+   - parameter dark: the color to use with the dark appearance
+   */
+  public init(light: Color, dark: Color) {
+    self.init(LightDarkColor(light: light, dark: dark))
+  }
+}
+
+/// Shape style that resolves to one of two colors based on the environment's color scheme.
+private struct LightDarkColor: ShapeStyle, Hashable {
+  let light: Color
+  let dark: Color
+
+  func resolve(in environment: EnvironmentValues) -> Color.Resolved {
+    (environment.colorScheme == .dark ? dark : light).resolve(in: environment)
+  }
+}
+
 private extension UInt8 {
   var normalized: Double { Double(self) / 255.0 }
 }

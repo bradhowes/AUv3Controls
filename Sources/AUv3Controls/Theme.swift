@@ -142,12 +142,9 @@ public struct Theme: Sendable, Equatable {
    */
   public let maxChangeRegionWidthPercentage: Double
 
-  private let colorScheme: ColorScheme
-
   /**
-   Initialize instance.
+   Initialize instance. Default colors adapt to the light/dark appearance of the views that display them.
 
-   - parameter colorScheme the value from `@WEnvironment(\.colorScheme)` to use for color selection
    - parameter prefix a string to prepend to predefined asset names
    - parameter bundle the Bundle to use for assets
    - parameter controlTrackStrokeStyle the stroke style to use when drawing the background track of a knob
@@ -161,7 +158,6 @@ public struct Theme: Sendable, Equatable {
    - parameter maxChangeRegionWidthPercentage fraction of control width that will operate with max `touchSensitivity`
    */
   public init(
-    colorScheme: ColorScheme = .light,
     prefix: String = "",
     bundle: Bundle? = nil,
     controlTrackStrokeStyle: StrokeStyle = .init(lineWidth: 10.0, lineCap: .round),
@@ -176,7 +172,6 @@ public struct Theme: Sendable, Equatable {
     knobLabelBehavior: KnobLabelBehavior = .swapWithValue,
     knobValueBehavior: KnobValueBehavior = .showWhenChanging
   ) {
-    self.colorScheme = colorScheme
     self.bundle = bundle
     self.prefix = prefix
     self.controlTrackStrokeStyle = controlTrackStrokeStyle
@@ -228,9 +223,15 @@ extension Theme {
     return Color(named: colorAssetName(prefix: prefix, tag: tag), bundle: bundle) ?? `default`
   }
 
+  /**
+   Obtain a color asset for the given tag, or an adaptive color made from the given light and dark defaults.
+
+   - parameter tag: the tag of the color to look for
+   - parameter defaults: two colors to use when the asset is not found -- the first for light appearance, the second
+   for dark appearance
+   */
   public func taggedColor(_ tag: ColorTag, defaults: [Color]) -> Color {
-    guard let bundle = bundle else { return defaults[colorScheme == .light ? 0 : 1] }
-    return Color(named: colorAssetName(prefix: prefix, tag: tag), bundle: bundle) ?? defaults[colorScheme == .light ? 0 : 1]
+    taggedColor(tag, default: Color(light: defaults[0], dark: defaults[1]))
   }
 
   private func colorAssetName(prefix: String, tag: ColorTag) -> String {
@@ -293,8 +294,7 @@ extension Color {
 #if DEBUG
 
 #Preview {
-  @Previewable @Environment(\.colorScheme) var colorScheme
-  let theme = Theme(colorScheme: colorScheme)
+  let theme = Theme()
   VStack {
     ZStack {
       VStack {

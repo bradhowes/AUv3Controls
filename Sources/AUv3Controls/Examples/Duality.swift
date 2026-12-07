@@ -17,8 +17,6 @@ public struct DualityView: View {
   @State private var frequencySlider: Double = 0.0
   @State private var panSlider: Double = 0.0
 
-  @Environment(\.colorScheme) private var colorScheme
-
   public init() {
     retrigger = .init(initialState: ToggleFeature.State(parameter: synth.retrigger)) { ToggleFeature() }
     monophonic = .init(initialState: ToggleFeature.State(parameter: synth.monophonic)) { ToggleFeature() }
@@ -86,7 +84,7 @@ public struct DualityView: View {
       }
       .navigationTitle(Text("Duality"))
     }
-    .auv3ControlsTheme(Theme(colorScheme: colorScheme))
+    .auv3ControlsTheme(Theme())
     .knobValueEditor()
   }
 }
