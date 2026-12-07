@@ -24,6 +24,7 @@ public struct TitleFeature {
     public var value: Double
     public var knobLabelBehavior: Theme.KnobLabelBehavior = .swapWithValue
     public var knobValueBehavior: Theme.KnobValueBehavior = .showWhenChanging
+    public var showValueMilliseconds: Int = Theme.controlShowValueDuration
     @ObservationStateIgnored
     public let formatter: KnobValueFormatter
 
@@ -62,6 +63,13 @@ private extension TitleFeature {
   func configure(_ state: inout State, theme: Theme) -> Effect<Action> {
     state.knobLabelBehavior = theme.knobLabelBehavior
     state.knobValueBehavior = theme.knobValueBehavior
+    state.showValueMilliseconds = theme.controlShowValueDuration
+
+    // .swapWithValue and .alwaysShow does not make sense
+    if theme.knobLabelBehavior == .swapWithValue {
+      state.knobValueBehavior = .showWhenChanging
+    }
+
     state.formattedValue = state.knobValueBehavior == .alwaysShow ? state.formatter.forDisplay(state.value) : state.emptyValue
     print("configure: knobLabelBehavior: \(state.knobLabelBehavior) knobValueBehavior: \(state.knobValueBehavior) formattedValue: \(state.formattedValue)")
     return .cancel(id: state.showValueCancelId)
@@ -90,8 +98,9 @@ private extension TitleFeature {
     guard state.knobValueBehavior == .showWhenChanging else {
       return .cancel(id: state.showValueCancelId)
     }
-    return .run { send in
-      try await clock.sleep(for: .milliseconds(KnobConfig.default.showValueMilliseconds))
+
+    return .run { [duration = state.showValueMilliseconds] send in
+      try await clock.sleep(for: .milliseconds(duration))
       if !Task.isCancelled {
         await send(.valueDisplayTimerFired, animation: .linear)
       }
@@ -139,7 +148,8 @@ public struct TitleView: View {
         _ = store.send(.titleTapped(theme))
       }
     }
-    .task {
+    .task(id: theme) {
+      // Reconfigure whenever the environment theme changes so label/value behaviors stay in sync.
       await store.send(.configure(theme)).finish()
     }
   }

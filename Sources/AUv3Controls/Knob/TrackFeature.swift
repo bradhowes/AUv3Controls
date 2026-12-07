@@ -6,8 +6,7 @@ import SwiftUI
 
 /**
  Shows two circular tracks, one that indicates the total possible values of the control, and the other that shows the
- current control value. The view aspects of the control are configured using properties found in the `KnobConfig`
- instance given when constructed.
+ current control value. The view aspects of the control are configured using properties found in a Theme instance.
 
  Vertically dragging in the control changes the value. Moving the touch/pointer away from the center will increase the
  sensitivity of the vertical movements (smaller changes for the same distance moved).
@@ -74,7 +73,6 @@ extension TrackFeature {
 public struct TrackView: View {
   private let store: StoreOf<TrackFeature>
   @Environment(\.auv3ControlsTheme) private var theme
-  @Environment(\.auv3ControlsKnobConfig) private var config
 
   // Updated by SwiftUI via `.onGeometryChange`
   @State private var controlRadius: Double = .zero
@@ -133,9 +131,9 @@ public struct TrackView: View {
         )
         .overlay {
           rotatedCircle
-            .trackStroke(config: config, theme: theme)
+            .trackStroke(theme: theme)
           rotatedCircle
-            .progressStroke(config: config, theme: theme, norm: store.norm)
+            .progressStroke(theme: theme, norm: store.norm)
           rotatedIndicator
             .stroke(theme.controlForegroundColor, style: theme.controlValueStrokeStyle)
         }
@@ -182,7 +180,7 @@ public struct TrackView: View {
 
 extension Shape {
 
-  fileprivate func trackStroke(config: KnobConfig, theme: Theme) -> some View {
+  fileprivate func trackStroke(theme: Theme) -> some View {
     return trim(
       from: theme.controlIndicatorStartAngleNormalized,
       to: theme.controlIndicatorEndAngleNormalized
@@ -190,7 +188,7 @@ extension Shape {
     .stroke(theme.controlBackgroundColor, style: theme.controlTrackStrokeStyle)
   }
 
-  fileprivate func progressStroke(config: KnobConfig, theme: Theme, norm: Double) -> some View {
+  fileprivate func progressStroke(theme: Theme, norm: Double) -> some View {
     return trim(
       from: theme.controlIndicatorStartAngleNormalized,
       to: theme.endTrim(for: norm)
@@ -214,7 +212,6 @@ struct TrackViewPreview: PreviewProvider {
     valueStrings: nil,
     dependentParameters: nil
   )
-  static let config = KnobConfig()
   @State static var store = Store(
     initialState: TrackFeature.State(
       normValueTransform: .init(parameter: param),

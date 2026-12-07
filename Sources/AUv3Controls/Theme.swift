@@ -1,4 +1,4 @@
-// Copyright © 2025 Brad Howes. All rights reserved.
+// Copyright © 2025, 2026 Brad Howes. All rights reserved.
 
 import AudioUnit
 import SwiftUI
@@ -6,32 +6,47 @@ import SwiftUI
 /// Shared attributes for controls that represents some theme of an app/view.
 public struct Theme: Sendable, Equatable {
 
+  static let controlShowValueDuration = 1250
+  static let controlValueChangeDebounce = 10
+  /**
+   Options for how the Knob label appears along with the value.
+   */
   public enum KnobLabelBehavior: Sendable, Equatable {
+    /// Show the label in the center of the knob
     case showInKnob
+    /// Show the label when the value appears, but above the value text and in a smaller font
     case showWithValue
+    /// Swap with the value when the value appears. Swaps back after a short delay.
     case swapWithValue
   }
 
+  /**
+   Options for how the Knob's value appears along with the value.
+   */
   public enum KnobValueBehavior: Sendable, Equatable {
-    case alwaysShow
+    /// Always show the value even when it is not changing.
+    case alwaysShow // NOTE: cannot be used with KnobLabelBehavior.swapWithValue
+    /// Only show the value when it has changed.
     case showWhenChanging
   }
 
+  /// The bundle to use for color assets.
   public let bundle: Bundle?
+  /// The prefix to use when building names for the color assets.
   public let prefix: String
   /// The width of the standard knob value editor. This is wide enough with the given font settings
   /// to show 20000.123456789
-  public let controlEditorWidth: Double = 140
-  /// How long to show the value in the knob's label
-  public let controlShowValueDuration: TimeInterval = 1.25
+  public var controlEditorWidth: Double = 140
+  /// How long to show the value in the knob's label in milliseconds
+  public var controlShowValueDuration: Int = Self.controlShowValueDuration
   /// Duration of the animation when changing between value and title in control label
-  public let controlChangeAnimationDuration: TimeInterval = 0.35
+  public var controlValueChangeDebounce: Int = Self.controlValueChangeDebounce
   /**
    How much travel is needed to change the knob from `minimumValue` to `maximumValue`.
    By default this is 2x the `controlSize` value. Setting it to 4 will require 4x the `controlSize` distance
    to go from `minimumValue` to `maximumValue`, thus making it more sensitive in general.
    */
-  public let touchSensitivity: Double
+  public var touchSensitivity: Double
   /// The background color to use when drawing the control
   public var controlBackgroundColor: Color = .clear
   /// The foreground color to use when drawing the control
@@ -46,16 +61,18 @@ public struct Theme: Sendable, Equatable {
   public var editorOKButtonColor: Color = .clear
   /// The font to use for any text components of the control
   public var font: Font = .callout
-
+  /// The knob label behavior to use.
   public var knobLabelBehavior: KnobLabelBehavior
+  /// The knob value behavior to use.
   public var knobValueBehavior: KnobValueBehavior
-
+  /// The font to use for Knob labels
   public var labelFont: Font = .headline
+  /// The font weight to use for Knob labels
   public var labelWeight: Font.Weight = .semibold
-
+  /// The font to use for Knob values.
   public var valueFont: Font = .callout
+  /// The font weight to use for Knob values
   public var valueWeight: Font.Weight = .regular
-
   /// The indicator to use for a toggle control when the value is `true`
   public var toggleOnIndicatorSystemName: String = "circle.inset.filled"
   /// The indicator to use for a toggle control when the value is `false`

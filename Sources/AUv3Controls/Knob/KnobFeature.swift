@@ -45,6 +45,8 @@ public struct KnobFeature {
     @ObservationStateIgnored
     public var value: Double { normValueTransform.normToValue(track.norm) }
 
+    public var valueChangeDebounce: Int = Theme.controlValueChangeDebounce
+
     /**
      Initialze reducer with values from AUParameter definition.
 
@@ -148,12 +150,12 @@ public struct KnobFeature {
     Reduce { state, action in
       switch action {
       // case .binding: return .none
+      case .configure(theme: let theme): return startValueObservation(&state, theme: theme)
       case .editorDismissed(let value): return editorDismissed(&state, value: value)
       case .performScrollTo(let id): return scrollTo(&state, id: id)
       case .setValue(let value): return setValue(&state, value: value, silently: false)
       case .setValueSilently(let value): return setValue(&state, value: value, silently: true)
       case .stopValueObservation: return stopValueObservation(&state)
-      case .configure(theme: let theme): return startValueObservation(&state, theme: theme)
       case .title(let action): return processTitleAction(&state, action: action)
       case .track(let action): return processTrackAction(&state, action: action)
       case .valueChanged(let value): return parameterValueChanged(&state, value: value)
@@ -248,6 +250,7 @@ private extension KnobFeature {
   func startValueObservation(_ state: inout State, theme: Theme) -> Effect<Action> {
     print("KnobFeature - startValueObservation")
     state.theme = theme
+    state.valueChangeDebounce = theme.controlValueChangeDebounce
     guard
       let parameter = state.parameter,
       let valueObservationCancelId = state.valueObservationCancelId
@@ -255,10 +258,10 @@ private extension KnobFeature {
       return .none
     }
 
-    let stream: AsyncStream<AUValue>
-    (state.observerToken, stream) = parameter.startObserving()
+    let (observerToken, stream) = parameter.startObserving()
+    state.observerToken = observerToken
 
-    return .run { [duration = KnobConfig.default.debounceMilliseconds] send in
+    return .run { [duration = state.valueChangeDebounce] send in
       if Task.isCancelled { return }
       for await value in stream.debounce(for: .milliseconds(duration)) {
         if Task.isCancelled { break }
@@ -335,13 +338,12 @@ public struct KnobView: View {
 struct KnobViewPreview: PreviewProvider {
   struct Demo: View {
     @State private var parameterValue: AUValue = 0.0
-    @State private var theme: Theme
-    let store: StoreOf<KnobFeature>
-    let param: AUParameter
-    let tree: AUParameterTree
+    // Held in @State so that re-creating `Demo` when the parent's theme changes does not replace them.
+    @State private var store: StoreOf<KnobFeature>
+    @State private var param: AUParameter
+    @State private var tree: AUParameterTree
 
-    init(theme: Theme) {
-      print("Demo theme:")
+    init() {
       let param = AUParameterTree.createParameter(
         withIdentifier: "RELEASE",
         name: "Abc",
@@ -353,10 +355,11 @@ struct KnobViewPreview: PreviewProvider {
         valueStrings: nil,
         dependentParameters: nil
       )
-      self.theme = theme
-      self.tree = AUParameterTree.createTree(withChildren: [param])
-      self.param = self.tree.parameter(withAddress: 1)!
-      self.store = Store(initialState: KnobFeature.State(parameter: param)) { KnobFeature() }
+      let tree = AUParameterTree.createTree(withChildren: [param])
+      let treeParam = tree.parameter(withAddress: 1)!
+      self._tree = State(initialValue: tree)
+      self._param = State(initialValue: treeParam)
+      self._store = State(initialValue: Store(initialState: KnobFeature.State(parameter: treeParam)) { KnobFeature() })
     }
 
     var body: some View {
@@ -409,9 +412,20 @@ struct KnobViewPreview: PreviewProvider {
 
       var body: some View {
         VStack {
-          Demo(theme: theme)
+          Demo()
+            .auv3ControlsTheme(theme)
+          Form {
+            Picker("Label", selection: $knobLabelBehavior) {
+              Text("In Knob").tag(Theme.KnobLabelBehavior.showInKnob)
+              Text("With Value").tag(Theme.KnobLabelBehavior.showWithValue)
+              Text("Swap With Value").tag(Theme.KnobLabelBehavior.swapWithValue)
+            }
+            Picker("Value", selection: $knobValueBehavior) {
+              Text("Always Show").tag(Theme.KnobValueBehavior.alwaysShow)
+              Text("When Changing").tag(Theme.KnobValueBehavior.showWhenChanging)
+            }
+          }
         }
-        .auv3ControlsTheme(theme)
       }
     }
 

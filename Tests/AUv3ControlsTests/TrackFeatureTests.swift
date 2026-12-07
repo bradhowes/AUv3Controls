@@ -9,7 +9,6 @@ import XCTest
 @MainActor
 private final class Context {
   let param: AUParameter
-  let config: KnobConfig
   let theme: Theme
   let store: TestStore<TrackFeature.State, TrackFeature.Action>
 
@@ -26,7 +25,6 @@ private final class Context {
       dependentParameters: nil
     )
     self.param = param
-    self.config = KnobConfig()
     self.theme = Theme(touchSensitivity: touchSensitivity)
     store = TestStore(
       initialState: TrackFeature.State(
@@ -100,7 +98,6 @@ final class TrackFeatureTests: XCTestCase {
     let ctx = Context()
 
     struct MyView: SwiftUI.View {
-      let config: KnobConfig
       @State var store: StoreOf<TrackFeature>
       
       var body: some SwiftUI.View {
@@ -109,7 +106,6 @@ final class TrackFeatureTests: XCTestCase {
     }
     
     let view = MyView(
-      config: ctx.config,
       store: Store(
         initialState: .init(
           normValueTransform: .init(parameter: ctx.param),
@@ -130,7 +126,6 @@ final class TrackFeatureTests: XCTestCase {
     let ctx = Context()
 
     struct MyView: SwiftUI.View {
-      let config: KnobConfig
       @State var store: StoreOf<TrackFeature>
       
       var body: some SwiftUI.View {
@@ -139,7 +134,6 @@ final class TrackFeatureTests: XCTestCase {
     }
     
     let view = MyView(
-      config: ctx.config,
       store: Store(
         initialState: .init(
           normValueTransform: .init(parameter: ctx.param),
@@ -160,7 +154,6 @@ final class TrackFeatureTests: XCTestCase {
     let ctx = Context()
 
     struct MyView: SwiftUI.View {
-      let config: KnobConfig
       @State var store: StoreOf<TrackFeature>
       
       var body: some SwiftUI.View {
@@ -169,7 +162,6 @@ final class TrackFeatureTests: XCTestCase {
     }
     
     let view = MyView(
-      config: ctx.config,
       store: Store(
         initialState: .init(
           normValueTransform: .init(parameter: ctx.param),
@@ -188,10 +180,8 @@ final class TrackFeatureTests: XCTestCase {
   @MainActor
   func testIndicatorStrokeWidth() async throws {
     let ctx = Context()
-    let config = KnobConfig()
 
     struct MyView: SwiftUI.View {
-      let config: KnobConfig
       let theme = Theme(controlValueStrokeStyle: .init(lineWidth: 4.0, lineCap: .round))
       @State var store: StoreOf<TrackFeature>
       
@@ -202,7 +192,6 @@ final class TrackFeatureTests: XCTestCase {
     }
 
     let view = MyView(
-      config: config,
       store: Store(
         initialState: .init(
           normValueTransform: .init(parameter: ctx.param),

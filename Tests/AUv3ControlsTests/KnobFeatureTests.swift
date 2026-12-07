@@ -13,7 +13,6 @@ private final class Context {
   let param = AUParameterTree.createParameter(withIdentifier: "RELEASE", name: "Release", address: 1,
                                               min: 0.0, max: 100.0, unit: .generic, unitName: nil,
                                               valueStrings: nil, dependentParameters: nil)
-  let config = KnobConfig()
   let mainQueue = DispatchQueue.test
   let tree: AUParameterTree
 
@@ -61,7 +60,7 @@ final class KnobFeatureTests: XCTestCase {
       $0.title.formattedValue = "36"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
+    await ctx.mainQueue.advance(by: .milliseconds(Theme.controlShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
@@ -74,7 +73,7 @@ final class KnobFeatureTests: XCTestCase {
       $0.title.formattedValue = "0"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
+    await ctx.mainQueue.advance(by: .milliseconds(Theme.controlShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) { state in
       state.title.formattedValue = ""
     }
@@ -94,7 +93,7 @@ final class KnobFeatureTests: XCTestCase {
       $0.title.formattedValue = "36"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
+    await ctx.mainQueue.advance(by: .milliseconds(Theme.controlShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
@@ -112,7 +111,7 @@ final class KnobFeatureTests: XCTestCase {
       $0.title.formattedValue = "0"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
+    await ctx.mainQueue.advance(by: .milliseconds(Theme.controlShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) { state in
       state.title.formattedValue = ""
     }
@@ -132,7 +131,7 @@ final class KnobFeatureTests: XCTestCase {
       $0.title.formattedValue = "18"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
+    await ctx.mainQueue.advance(by: .milliseconds(Theme.controlShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
@@ -153,7 +152,7 @@ final class KnobFeatureTests: XCTestCase {
       $0.title.formattedValue = "18"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
+    await ctx.mainQueue.advance(by: .milliseconds(Theme.controlShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
@@ -163,7 +162,7 @@ final class KnobFeatureTests: XCTestCase {
 
     await ctx.test.receive(.title(.dragActive(false)))
 
-    await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
+    await ctx.mainQueue.advance(by: .milliseconds(Theme.controlShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired))
     await ctx.test.finish()
   }
@@ -182,7 +181,7 @@ final class KnobFeatureTests: XCTestCase {
       $0.title.formattedValue = "36"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
+    await ctx.mainQueue.advance(by: .milliseconds(Theme.controlShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
@@ -201,7 +200,7 @@ final class KnobFeatureTests: XCTestCase {
       }
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
+    await ctx.mainQueue.advance(by: .milliseconds(Theme.controlShowValueDuration))
 
     XCTAssertEqual(ctx.changed[1], 1)
   }
@@ -225,7 +224,7 @@ final class KnobFeatureTests: XCTestCase {
       $0.title.formattedValue = "36"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
+    await ctx.mainQueue.advance(by: .milliseconds(Theme.controlShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }

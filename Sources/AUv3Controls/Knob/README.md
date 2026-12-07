@@ -8,7 +8,6 @@ features that perform specialized tasks.
 an AUParameter changes.
 - [EditorFeature](EditorFeature.swift) -- provides a view that allows for editing of a AUParameter value using the 
 keyboard.
-- [KnobConfig](KnobConfig.swift) -- configurable attributes for a `KnobFeature` view and store.
 - [KnobFeature](KnobFeature.swift) -- the main feature for a floating-point control. It contains and relies on other
 features. Tapping on the title of the knob will bring up an editor to allow you to change the value via the keyboard.
 Otherwise, changing the value is done by tapping (iOS) or clicking (macOS) on the control and dragging up or down.

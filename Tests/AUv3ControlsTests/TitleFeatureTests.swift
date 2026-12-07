@@ -13,7 +13,6 @@ private final class Context {
                                               min: 0.0, max: 100.0, unit: .generic, unitName: nil,
                                               valueStrings: nil, dependentParameters: nil)
   let clock = TestClock()
-  let config = KnobConfig.default
   let mainQueue = DispatchQueue.test
   let theme = Theme()
 
@@ -62,7 +61,7 @@ final class TitleFeatureTests: XCTestCase {
       state.formattedValue = "12.34"
     }
 
-    await ctx.clock.advance(by: .milliseconds(ctx.config.showValueMilliseconds))
+    await ctx.clock.advance(by: .milliseconds(ctx.theme.controlShowValueDuration))
 
     await ctx.test.receive(.valueDisplayTimerFired) {
       $0.formattedValue = ""
@@ -77,14 +76,14 @@ final class TitleFeatureTests: XCTestCase {
       state.formattedValue = "12.34"
     }
 
-    await ctx.clock.advance(by: .milliseconds(ctx.config.showValueMilliseconds / 2))
+    await ctx.clock.advance(by: .milliseconds(ctx.theme.controlShowValueDuration / 2))
 
     await ctx.test.send(.valueChanged(56.78)) { state in
       state.value = 56.78
       state.formattedValue = "56.78"
     }
 
-    await ctx.clock.advance(by: .milliseconds(ctx.config.showValueMilliseconds))
+    await ctx.clock.advance(by: .milliseconds(ctx.theme.controlShowValueDuration))
 
     await ctx.test.receive(.valueDisplayTimerFired) {
       $0.formattedValue = ""
@@ -99,7 +98,7 @@ final class TitleFeatureTests: XCTestCase {
       state.formattedValue = "12.34"
     }
     await ctx.clock.run()
-    await ctx.mainQueue.advance(by: .milliseconds(KnobConfig.default.showValueMilliseconds))
+    await ctx.mainQueue.advance(by: .milliseconds(ctx.theme.controlShowValueDuration))
     await ctx.test.receive(.valueDisplayTimerFired) { state in
       state.formattedValue = ""
     }
@@ -124,7 +123,6 @@ final class TitleFeatureTests: XCTestCase {
     let ctx = Context()
 
     struct MyView: SwiftUI.View {
-      let config: KnobConfig
       @State var store: StoreOf<TitleFeature>
       
       var body: some SwiftUI.View {
@@ -133,7 +131,6 @@ final class TitleFeatureTests: XCTestCase {
     }
     
     let view = MyView(
-      config: ctx.config,
       store: Store(
         initialState: .init(
           displayName: ctx.param.displayName,

@@ -45,9 +45,7 @@ the ``/SwiftUICore/EnvironmentValues/auv3ControlsTheme`` view modifier.
 ### Customization
 
 - ``Theme``
-- ``KnobConfig``
 - ``/SwiftUICore/EnvironmentValues/auv3ControlsTheme``
-- ``/SwiftUICore/EnvironmentValues/auv3ControlsKnobConfig``
 
 ### Integration
 

@@ -25,7 +25,8 @@ There is a circular knob -- [KnobFeature][knob] -- that acts like a vertical sli
 name, but when manipulated it shows the current value. Additionally, tapping/clicking on the name will bring up an
 editor to type in a new value.
 
-The other control is a toggle -- [ToggleFeature][toggle]. It simply offers a boolean on/off setting.
+The other control is a toggle -- [ToggleFeature][toggle]. It simply offers a boolean on/off setting alternative to the
+stock SwiftUI / UIKit control.
 
 ![][knob-demo]
 
@@ -80,7 +81,6 @@ can also provide the same value for both color schemes.
 > the value from `@Environment(\.colorScheme)`. See the [EnvelopeView][demo-code] demo code for an example of how this
 > is done.
 
-
 A [Theme][theme] instance can look for color assets in a bundle if desired. When constructed, a theme takes two
 (optional) parameters -- a _prefix_ `String` and a _bundle_ pointer -- that indicate where the assets will be found and
 under what name. For instance, if `prefix` is "VFO" and `bundle` is `Bundle.main` then a theme will look for a color
@@ -91,6 +91,19 @@ it will fallback to the default values. The use of a non-empty `prefix` value al
 ```swift
 .auv3ControlsTheme(.init(colorScheme: colorScheme, prefix: "VFO", bundle: Bundle.main))
 ```
+
+## Knob Label and Value Behaviors
+
+The default behavior of a knob's label (aka displayName) and value `Text` views is to show the label / displayName below
+the knob except when the knob's value changes, at which point the value `Text` view swaps with the label one for some
+number of seconds before it reverts back to showing the label `Text` view. The view swaps animate with a nice transition.
+
+There are alternative behaviors available for both Text views. For the label, besides swapping with the value it can also:
+
+- appear in the center of the knob
+- appear above the value in a smaller font
+
+The value Text view can be configured to always show even when not the knob value is not changing.
 
 # Demo App
 
