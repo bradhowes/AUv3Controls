@@ -1,4 +1,11 @@
 version: 1
 builder:
   configs:
-    - documentation_targets: [AUv3Controls]
+  - platform: ios
+    scheme: AUv3Controls
+  - platform: macos
+    scheme: AUv3Controls
+  - platform: macosSpm
+    scheme: AUv3Controls
+  - platform: macosXcodeBuild
+    scheme: AUv3Controls
