@@ -42,7 +42,7 @@ public struct KnobFeature {
     @ObservationStateIgnored
     public var value: Double { normValueTransform.normToValue(track.norm) }
 
-    public var valueChangeDebounce: Int = Theme.controlValueChangeDebounce
+    public var valueChangeDebounce: Int = Theme.defaultControlValueChangeDebounce
 
     /**
      Initialze reducer with values from AUParameter definition.
@@ -306,7 +306,7 @@ public struct KnobView: View {
   }
 
   public var body: some View {
-    VStack(alignment: .center, spacing: -8) {
+    VStack(alignment: .center, spacing: theme.controlTitleGap) {
       TrackView(store: store.scope(state: \.track, action: \.track))
       TitleView(store: store.scope(state: \.title, action: \.title))
     }

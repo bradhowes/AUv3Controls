@@ -6,8 +6,11 @@ import SwiftUI
 /// Shared attributes for controls that represents some theme of an app/view.
 public struct Theme: Sendable, Equatable {
 
-  static let controlShowValueDuration = 1250
-  static let controlValueChangeDebounce = 10
+  /// Default value for `controlShowValueDuration`
+  static let defaultControlShowValueDuration = 1250
+  /// Default value for `controlValueChangeDebounce`
+  static let defaultControlValueChangeDebounce = 10
+
   /**
    Options for how the Knob label appears along with the value.
    */
@@ -34,13 +37,10 @@ public struct Theme: Sendable, Equatable {
   public let bundle: Bundle?
   /// The prefix to use when building names for the color assets.
   public let prefix: String
-  /// The width of the standard knob value editor. This is wide enough with the given font settings
-  /// to show 20000.123456789
-  public var controlEditorWidth: Double = 140
   /// How long to show the value in the knob's label in milliseconds
-  public var controlShowValueDuration: Int = Self.controlShowValueDuration
-  /// Duration of the animation when changing between value and title in control label
-  public var controlValueChangeDebounce: Int = Self.controlValueChangeDebounce
+  public var controlShowValueDuration: Int = Self.defaultControlShowValueDuration
+  /// How long in milliseconds to wait for AUParameter value changes to settle before updating a knob
+  public var controlValueChangeDebounce: Int = Self.defaultControlValueChangeDebounce
   /**
    How much travel is needed to change the knob from `minimumValue` to `maximumValue`.
    By default this is 2x the `controlSize` value. Setting it to 4 will require 4x the `controlSize` distance
@@ -59,8 +59,8 @@ public struct Theme: Sendable, Equatable {
   public var editorCancelButtonColor: Color = .clear
   /// The color to use for the OK button in the editor box
   public var editorOKButtonColor: Color = .clear
-  /// The font to use for any text components of the control
-  public var font: Font = .callout
+  /// The font to use for the indicator image of a toggle control
+  public var toggleIndicatorFont: Font = .callout
   /// The knob label behavior to use.
   public var knobLabelBehavior: KnobLabelBehavior { didSet { validateBehaviors() } }
   /// The knob value behavior to use.
@@ -85,7 +85,8 @@ public struct Theme: Sendable, Equatable {
   public var controlValueStrokeLineWidth: Double { self.controlValueStrokeStyle.lineWidth }
   /// Half of the line width of the value stroke style
   public var controlValueStrokeLineWidthHalf: Double { controlValueStrokeLineWidth / 2 }
-  /// The spacing to put between the knob control and the title below it
+  /// The vertical spacing between the knob control and the title below it. Negative values move the title up into the
+  /// space below the open end of the knob's track.
   public var controlTitleGap: Double
   /// The length of the indicator at the end of the progress track. Currently, all indicators point towards the center of the
   /// track, and negative values are disregarded. The value is never less than `controlValueStrokeLineWidthHalf` so that there
@@ -118,32 +119,12 @@ public struct Theme: Sendable, Equatable {
     controlIndicatorEndAngle.radians - controlIndicatorStartAngle.radians
   }
 
-  // WIP
-
-  public func controlForegroundGradient(radius: Double) -> RadialGradient {
-    .init(
-      gradient: Gradient(colors: [.black, controlForegroundColor, .white]),
-      center: .center,
-      startRadius: radius - controlValueStrokeLineWidth * 1.5,
-      endRadius: radius + controlValueStrokeLineWidth / 2
-    )
-  }
-
-  public func controlBackgroundGradient(radius: Double) -> RadialGradient {
-    .init(
-      gradient: Gradient(colors: [.white, controlBackgroundColor, .black]),
-      center: .center,
-      startRadius: radius - controlValueStrokeLineWidth * 1.5,
-      endRadius: radius + controlValueStrokeLineWidth / 2
-    )
-  }
-
   /**
    Percentage of `controlDiameter` where a touch/mouse event will perform maximum value change. This defines a
    vertical region in the middle of the view. Events outside of this region will have finer sensitivity and control
    over value changes.
    */
-  public let maxChangeRegionWidthPercentage: Double
+  public var maxChangeRegionWidthPercentage: Double
 
   /**
    Initialize instance. Default colors adapt to the light/dark appearance of the views that display them.
@@ -153,10 +134,10 @@ public struct Theme: Sendable, Equatable {
    - parameter controlTrackStrokeStyle the stroke style to use when drawing the background track of a knob
    - parameter controlValueStrokeStyle the stroke style to use when drawing the value track of a knob
    - parameter controlIndicatorLength the length of the indicator line
-   - parameter controlTitleGap padding between the control arcs and the title
+   - parameter controlTitleGap vertical spacing between the control arcs and the title (negative values overlap)
    - parameter controlIndicatorStartAngle the start angle of the control arc
    - parameter controlIndicatorEndAngle the end angle of the control arc
-   - parameter font the font to use for the title and value displays
+   - parameter toggleIndicatorFont the font to use for the indicator image of a toggle control
    - parameter touchSensitivity multiples of control height necessary to change the value from `minimumValue` to `maximumValue`
    - parameter maxChangeRegionWidthPercentage fraction of control width that will operate with max `touchSensitivity`
    */
@@ -166,10 +147,10 @@ public struct Theme: Sendable, Equatable {
     controlTrackStrokeStyle: StrokeStyle = .init(lineWidth: 10.0, lineCap: .round),
     controlValueStrokeStyle: StrokeStyle = .init(lineWidth: 10.0, lineCap: .round),
     controlIndicatorLength: Double = 16.0,
-    controlTitleGap: Double = 12.0,
+    controlTitleGap: Double = -8.0,
     controlIndicatorStartAngle: Angle = Angle(degrees: 40.0),
     controlIndicatorEndAngle: Angle = Angle(degrees: 320.0),
-    font: Font = .callout,
+    toggleIndicatorFont: Font = .callout,
     touchSensitivity: Double = 2.0,
     maxChangeRegionWidthPercentage: Double = 0.1,
     knobLabelBehavior: KnobLabelBehavior = .swapWithValue,
@@ -181,7 +162,7 @@ public struct Theme: Sendable, Equatable {
     self.controlValueStrokeStyle = controlValueStrokeStyle
     self.requestedControlIndicatorLength = controlIndicatorLength
     self.controlTitleGap = controlTitleGap
-    self.font = font
+    self.toggleIndicatorFont = toggleIndicatorFont
     self.touchSensitivity = touchSensitivity
     self.maxChangeRegionWidthPercentage = maxChangeRegionWidthPercentage
 

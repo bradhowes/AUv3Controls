@@ -24,7 +24,7 @@ public struct TitleFeature {
     public var value: Double
     public var knobLabelBehavior: Theme.KnobLabelBehavior = .swapWithValue
     public var knobValueBehavior: Theme.KnobValueBehavior = .showWhenChanging
-    public var showValueMilliseconds: Int = Theme.controlShowValueDuration
+    public var showValueMilliseconds: Int = Theme.defaultControlShowValueDuration
     @ObservationStateIgnored
     public let formatter: KnobValueFormatter
 

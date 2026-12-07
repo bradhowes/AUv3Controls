@@ -16,7 +16,7 @@ public struct CheckedToggleStyle: ToggleStyle {
     } label: {
       HStack(spacing: 4) {
         Image(systemName: configuration.isOn ? theme.toggleOnIndicatorSystemName : theme.toggleOffIndicatorSystemName)
-          .font(theme.font)
+          .font(theme.toggleIndicatorFont)
           .foregroundStyle(theme.controlForegroundColor)
           // Decorative only -- the Toggle already reports its on/off state to assistive technologies.
           .accessibilityHidden(true)

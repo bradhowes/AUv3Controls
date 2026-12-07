@@ -22,6 +22,13 @@ final class ThemeTests: XCTestCase {
     XCTAssertEqual(0.25, theme.endTrim(for: 0.0))
   }
 
+  func testDefaults() {
+    let theme = Theme()
+    XCTAssertEqual(-8.0, theme.controlTitleGap)
+    XCTAssertEqual(Theme.defaultControlShowValueDuration, theme.controlShowValueDuration)
+    XCTAssertEqual(Theme.defaultControlValueChangeDebounce, theme.controlValueChangeDebounce)
+  }
+
   func testIndicatorLengthClamping() {
     // Clamped to half of the default 10.0 stroke width
     XCTAssertEqual(5.0, Theme(controlIndicatorLength: 2.0).controlIndicatorLength)
@@ -67,16 +74,6 @@ final class ThemeTests: XCTestCase {
     env.colorScheme = .dark
     let dark = theme.controlBackgroundColor.resolve(in: env)
     XCTAssertNotEqual(light, dark)
-  }
-
-  func testControlForegroundGradient() {
-    let theme = Theme()
-    _ = theme.controlForegroundGradient(radius: 1.0)
-  }
-
-  func testControlBackgroundGradient() {
-    let theme = Theme()
-    _ = theme.controlBackgroundGradient(radius: 1.0)
   }
 
   func testValidatesBehaviorStates() {
