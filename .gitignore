@@ -93,3 +93,4 @@ coverage*.txt
 percentage.txt
 .DerivedData-*
 .workspace
+/coverage/
