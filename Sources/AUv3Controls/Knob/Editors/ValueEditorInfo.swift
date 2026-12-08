@@ -74,7 +74,7 @@ public struct ValueEditorInfo: Equatable, Sendable {
     self.value = value
     self.decimalAllowed = decimalAllowed
     self.signAllowed = signAllowed
-    self.decimalSeparator = decimalAllowed == .allowed ? (locale.decimalSeparator ?? ".") : ""
+    self.decimalSeparator = decimalAllowed == .allowed ? locale.formatStyleDecimalSeparator : ""
     self.validCharacters = "0123456789" + decimalSeparator
   }
 
@@ -99,5 +99,20 @@ public struct ValueEditorInfo: Equatable, Sendable {
 extension SharedKey where Self == InMemoryKey<ValueEditorInfo?>.Default {
   static var valueEditorInfo: Self {
     Self[.inMemory("valueEditorInfo"), default: nil]
+  }
+}
+
+extension Locale {
+
+  /**
+   The decimal separator that `FloatingPointFormatStyle` uses for this locale. This can differ from `decimalSeparator`,
+   which honors any custom number-format symbols set in the system preferences while the format style does not (for
+   instance, a region of France with "." chosen as the decimal separator). Editing must use the same separator as the
+   formatted values given to it.
+   */
+  var formatStyleDecimalSeparator: String {
+    let formatted = FloatingPointFormatStyle<Double>(locale: self).grouping(.never).format(0.5)
+    let separator = formatted.filter { !$0.isNumber }
+    return separator.isEmpty ? "." : separator
   }
 }

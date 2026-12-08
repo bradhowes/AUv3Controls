@@ -127,7 +127,7 @@ public struct KnobValueFormatter: Equatable, Sendable {
    - returns: the parsed value or nil if the text is not a valid number
    */
   public func parse(_ text: String) -> Double? {
-    let separator = locale.decimalSeparator ?? "."
+    let separator = locale.formatStyleDecimalSeparator
     return Double(separator == "." ? text : text.replacingOccurrences(of: separator, with: "."))
   }
 
