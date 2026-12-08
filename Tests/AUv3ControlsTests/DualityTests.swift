@@ -25,8 +25,6 @@ private final class Context {
     dependentParameters: nil
   )
 
-  let mainQueue = DispatchQueue.test
-
   lazy var paramTree = AUParameterTree.createTree(withChildren: [boolParam, floatParam])
 
   lazy var boolStore = TestStore(initialState: ToggleFeature.State(parameter: paramTree.parameter(withAddress: 1)!)) {
@@ -37,7 +35,6 @@ private final class Context {
   } withDependencies: {
     $0.uuid = .incrementing
     $0.continuousClock = clock
-    $0.mainQueue = mainQueue.eraseToAnyScheduler()
   }
 
   lazy var floatStore = TestStore(
@@ -50,7 +47,6 @@ private final class Context {
   } withDependencies: {
     $0.uuid = .incrementing
     $0.continuousClock = clock
-    $0.mainQueue = mainQueue.eraseToAnyScheduler()
   }
 
   var changed: [AUParameterAddress:Int] = [:]

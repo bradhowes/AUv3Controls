@@ -14,29 +14,14 @@ private final class Context {
   let param = AUParameterTree.createParameter(withIdentifier: "RELEASE", name: "Release", address: 1,
                                               min: 0.0, max: 100.0, unit: .generic, unitName: nil,
                                               valueStrings: nil, dependentParameters: nil)
-  let mainQueue = DispatchQueue.test
   let tree: AUParameterTree
 
   lazy var test = TestStore(initialState: .init(parameter: param, formatter: .for(param.unit).locale(.testing))) {
     KnobFeature() { [weak self] address in
-      print(address)
       guard let self else { return }
       changed[address] = changed[address]! + 1
     }
-  } withDependencies: {
-    $0.uuid = .incrementing
-    $0.continuousClock = ImmediateClock()
-    $0.mainQueue = mainQueue.eraseToAnyScheduler()
   }
-
-  lazy var live = Store(initialState: .init(parameter: param, formatter: .for(param.unit).locale(.testing))) {
-    KnobFeature()
-  } withDependencies: {
-    $0.uuid = .incrementing
-    $0.continuousClock = ImmediateClock()
-    $0.mainQueue = DispatchQueue.main.eraseToAnyScheduler()
-  }
-
   var changed: [AUParameterAddress:Int] = [:]
 
   init() {
@@ -46,11 +31,14 @@ private final class Context {
   }
 }
 
-@Suite(.dependencies)
+@Suite(.dependencies {
+  $0.continuousClock = ImmediateClock()
+  $0.uuid = .incrementing
+})
 struct KnobFeatureTests {
 
   @MainActor
-  @Test func valueChanged() async {
+  @Test func valueChanged() async throws {
     let ctx = Context()
     await ctx.test.send(.track(.dragChanged(0.36))) { state in
       state.track.norm = 0.3600000000000
@@ -62,7 +50,9 @@ struct KnobFeatureTests {
       $0.title.formattedValue = "36"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
+    @Dependency(\.continuousClock) var clock
+
+    try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
@@ -75,7 +65,7 @@ struct KnobFeatureTests {
       $0.title.formattedValue = "0"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
+    try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) { state in
       state.title.formattedValue = ""
     }
@@ -83,7 +73,7 @@ struct KnobFeatureTests {
   }
 
   @MainActor
-  @Test func valueChangedSilently() async {
+  @Test func valueChangedSilently() async throws {
     let ctx = Context()
     await ctx.test.send(.track(.dragChanged(0.36))) { state in
       state.track.norm = 0.3600000000000
@@ -95,7 +85,8 @@ struct KnobFeatureTests {
       $0.title.formattedValue = "36"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
+    @Dependency(\.continuousClock) var clock
+    try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
@@ -113,7 +104,7 @@ struct KnobFeatureTests {
       $0.title.formattedValue = "0"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
+    try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) { state in
       state.title.formattedValue = ""
     }
@@ -121,7 +112,7 @@ struct KnobFeatureTests {
   }
 
   @MainActor
-  @Test func dragChanged() async {
+  @Test func dragChanged() async throws {
     let ctx = Context()
     await ctx.test.send(.track(.dragChanged(0.18))) { state in
       state.track.norm = 0.18
@@ -133,7 +124,8 @@ struct KnobFeatureTests {
       $0.title.formattedValue = "18"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
+    @Dependency(\.continuousClock) var clock
+    try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
@@ -141,7 +133,7 @@ struct KnobFeatureTests {
   }
 
   @MainActor
-  @Test func dragEnded() async {
+  @Test func dragEnded() async throws {
     let ctx = Context()
     await ctx.test.send(.track(.dragChanged(0.18))) { state in
       state.track.norm = 0.180000000000000
@@ -154,7 +146,8 @@ struct KnobFeatureTests {
       $0.title.formattedValue = "18"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
+    @Dependency(\.continuousClock) var clock
+    try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
@@ -164,13 +157,13 @@ struct KnobFeatureTests {
 
     await ctx.test.receive(.title(.dragActive(false)))
 
-    await ctx.mainQueue.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
+    try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired))
     await ctx.test.finish()
   }
 
   @MainActor
-  @Test func showEditor() async {
+  @Test func showEditor() async throws {
     let ctx = Context()
     await ctx.test.send(.track(.dragChanged(0.36))) { state in
       state.track.norm = 0.3600000000000000
@@ -183,7 +176,8 @@ struct KnobFeatureTests {
       $0.title.formattedValue = "36"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
+    @Dependency(\.continuousClock) var clock
+    try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
@@ -201,13 +195,13 @@ struct KnobFeatureTests {
       }
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
+    try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
     #expect(ctx.changed[1] == 1)
   }
 
   @MainActor
-  @Test func showEditorViaDoubleTap() async {
+  @Test func showEditorViaDoubleTap() async throws {
     let ctx = Context()
 
     _ = await ctx.test.withExhaustivity(.off(showSkippedAssertions: false)) {
@@ -223,7 +217,8 @@ struct KnobFeatureTests {
       $0.title.formattedValue = "36"
     }
 
-    await ctx.mainQueue.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
+    @Dependency(\.continuousClock) var clock
+    try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
@@ -260,6 +255,7 @@ struct KnobFeatureTests {
   @MainActor
   @Test func changedValue() async throws {
     let ctx = Context()
+
     struct MyView: SwiftUI.View {
       @State var store: StoreOf<KnobFeature>
 
@@ -268,7 +264,10 @@ struct KnobFeatureTests {
       }
     }
 
-    let view = MyView(store: ctx.live)
+    let store = Store(initialState: .init(parameter: ctx.param, formatter: .for(ctx.param.unit).locale(.testing))) {
+      KnobFeature()
+    }
+    let view = MyView(store: store)
 
     await view.store.send(
       KnobFeature.Action.track(.dragChanged(0.3))).finish()

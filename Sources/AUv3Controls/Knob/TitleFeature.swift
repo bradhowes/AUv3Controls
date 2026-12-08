@@ -43,8 +43,6 @@ public struct TitleFeature {
     case valueDisplayTimerFired
   }
 
-  @Dependency(\.mainQueue) var mainQueue
-
   public var body: some Reducer<State, Action> {
     Reduce { state, action in
       switch action {

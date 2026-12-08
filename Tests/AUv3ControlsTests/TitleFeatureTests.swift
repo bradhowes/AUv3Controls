@@ -99,8 +99,8 @@ struct TitleFeatureTests {
       state.value = 12.34
       state.formattedValue = "12.34"
     }
-    await ctx.clock.run()
-    await ctx.mainQueue.advance(by: .milliseconds(ctx.theme.knob.showValueDuration))
+    await ctx.clock.advance(by: .milliseconds(ctx.theme.knob.showValueDuration))
+    // await ctx.mainQueue.advance(by: .milliseconds(ctx.theme.knob.showValueDuration))
     await ctx.test.receive(.valueDisplayTimerFired) { state in
       state.formattedValue = ""
     }
