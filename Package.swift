@@ -29,7 +29,12 @@ let package = Package(
         .product(name: "AsyncAlgorithms", package: "swift-async-algorithms"),
         .product(name: "CustomAlert", package: "CustomAlert", condition: .when(platforms: [.iOS]))
       ],
-      exclude: ["Examples/README.md", "Knob/README.md", "Toggle/README.md"],
+      exclude: [
+        "Examples/README.md",
+        "Knob/README.md",
+        "Knob/Editors/README.md",
+        "Toggle/README.md"
+      ],
       resources: [.process("Resources/Assets.xcassets")],
       swiftSettings: [
         .swiftLanguageMode(.v6),
