@@ -87,16 +87,17 @@ lint: clean
 	@if command -v swiftlint; then swiftlint; fi
 
 docs:
-	swift package --allow-writing-to-package-directory \
+	rm -rf "$(PWD)/docs"
+	swift package --allow-writing-to-directory ./docs \
 		generate-documentation \
 		--target AUv3Controls \
 		--disable-indexing \
 		--transform-for-static-hosting \
-		--hosting-base-path https://keystrokecountdown.com/AUv3Controls/ \
+		--hosting-base-path AUv3Controls \
 		--output-path ./docs
 
 clean:
 	rm -rf "$(PWD)/.DerivedData-macOS" "$(PWD)/.DerivedData-iOS" "$(PWD)/.DerivedData-tvOS" "$(WORKSPACE)" \
 	"$(PWD)/docs"
 
-.PHONY: test test-iOS test-macOS test-tvOS coverage-iOS coverage-macOS coverage-tvOS percentage-iOS percentage-macOS percentage-tvOS lint
+.PHONY: docs test test-iOS test-macOS test-tvOS coverage-iOS coverage-macOS coverage-tvOS percentage-iOS percentage-macOS percentage-tvOS lint
