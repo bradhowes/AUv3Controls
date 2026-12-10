@@ -87,6 +87,11 @@ struct EditorContent: View {
         .numericValueEditing(value: $text, error: $error, valueEditorInfo: valueEditorInfo)
         .font(.body)
         .onSubmit { dismissAction?(true) }
+        // The focused field editor consumes the first Escape press, so handle it here to dismiss immediately.
+        .onKeyPress(.escape) {
+          dismissAction?(false)
+          return .handled
+        }
       HStack {
         Text("Min: \(valueEditorInfo.formattedMinimumValue)")
         Spacer()
@@ -110,6 +115,7 @@ struct EditorContent: View {
           Text("Cancel")
         }
         .themedButton(theme, tag: .editorCancelButton)
+        .keyboardShortcut(.cancelAction)
       }
     }
     .onAppear {
