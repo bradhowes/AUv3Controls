@@ -8,13 +8,16 @@ import SwiftUI
 public struct NumericValueEditing: ViewModifier {
 
   @Binding private var value: String
+  @Binding private var error: String
+
   private let valueEditorInfo: ValueEditorInfo
 #if os(iOS)
   private let keyboardType: UIKeyboardType
 #endif
 
-  public init(value: Binding<String>, valueEditorInfo: ValueEditorInfo) {
+  public init(value: Binding<String>, error: Binding<String>, valueEditorInfo: ValueEditorInfo) {
     self._value = value
+    self._error = error
     self.valueEditorInfo = valueEditorInfo
 
 #if os(iOS)
@@ -32,15 +35,25 @@ public struct NumericValueEditing: ViewModifier {
       .keyboardType(keyboardType)
 #endif
       .onChange(of: value) { oldValue, newValue in
-        if !valueEditorInfo.isValid(newValue) {
+        if !valueEditorInfo.changeIsValid(newValue) {
           value = oldValue
+        } else {
+          error = switch valueEditorInfo.validated(newValue) {
+          case .none: ""
+          case .tooSmall: "Too small"
+          case .tooLarge: "Too large"
+          }
         }
       }
   }
 }
 
 extension View {
-  public func numericValueEditing(value: Binding<String>, valueEditorInfo: ValueEditorInfo) -> some View {
-    modifier(NumericValueEditing(value: value, valueEditorInfo: valueEditorInfo))
+  public func numericValueEditing(
+    value: Binding<String>,
+    error: Binding<String>,
+    valueEditorInfo: ValueEditorInfo
+  ) -> some View {
+    modifier(NumericValueEditing(value: value, error: error, valueEditorInfo: valueEditorInfo))
   }
 }

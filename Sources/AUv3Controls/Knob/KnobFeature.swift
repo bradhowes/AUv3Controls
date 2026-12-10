@@ -3,6 +3,7 @@
 import AsyncAlgorithms
 import AVFoundation
 import ComposableArchitecture
+import CustomAlert
 import Sharing
 import SwiftUI
 
@@ -26,7 +27,6 @@ public struct KnobFeature {
     public let parameter: AUParameter?
     public let valueObservationCancelId: UUID?
     public let displayName: String
-
     public var track: TrackFeature.State
     public var title: TitleFeature.State
     public var scrollToDestination: UInt64?
@@ -36,7 +36,7 @@ public struct KnobFeature {
     @ObservationStateIgnored
     public let formatter: KnobValueFormatter
 
-    @Shared(.valueEditorInfo) var valueEditorInfo
+    public var valueEditorInfo: ValueEditorInfo?
     @ObservationStateIgnored public var observerToken: AUParameterObserverToken?
 
     @ObservationStateIgnored
@@ -163,9 +163,21 @@ public struct KnobFeature {
 
 private extension KnobFeature {
 
+  /**
+   Notification that the value editor is no longer active. Note that this may be called multiple times in a row, usually with
+   a `nil` for `value`, but only once with a non-nil value if the edited value was accepted. Only perform work when there is
+   an actual change to state, otherwise ignore. Also note that the non-nil instance may not be the first call, so no
+   short-circuits that would prevent processing of a non-nil value.
+
+   - parameter state the mutable state for the action
+   - parameter value the new value from the editor
+   */
   func editorDismissed(_ state: inout State, value: String?) -> Effect<Action> {
+    print("KnobFeature.editorDismissed \(value ?? "nil")")
+
     state.scrollToDestination = nil
-    state.$valueEditorInfo.withLock { $0 = nil }
+    state.valueEditorInfo = nil
+
     if let value,
        let editorValue = state.formatter.parse(value) {
       let newValue = state.normValueTransform.normToValue(state.normValueTransform.valueToNorm(editorValue))
@@ -221,16 +233,15 @@ private extension KnobFeature {
 
   func showEditor(_ state: inout State) -> Effect<Action> {
     let value = state.normValueTransform.normToValue(state.track.norm)
-    state.$valueEditorInfo.withLock {
-      $0 = .init(
-        id: state.id,
-        displayName: state.displayName,
-        value: state.formatter.forEditing(value),
-        decimalAllowed: .allowed,
-        signAllowed: state.normValueTransform.minimumValue < 0.0 ? .allowed : .none,
-        locale: state.formatter.locale
-      )
-    }
+    state.valueEditorInfo = .init(
+      value: state.formatter.forEditing(value),
+      minimumValue: state.normValueTransform.minimumValue,
+      maximumValue: state.normValueTransform.maximumValue,
+      formatter: state.formatter,
+      decimalAllowed: .allowed,
+      signAllowed: state.normValueTransform.minimumValue < 0.0 ? .allowed : .none,
+      locale: state.formatter.locale
+    )
     return .none
   }
 
@@ -296,10 +307,23 @@ private extension KnobFeature {
 }
 
 public struct KnobView: View {
-  @State private var store: StoreOf<KnobFeature>
+  private var store: StoreOf<KnobFeature>
   @Environment(\.isEnabled) var enabled
   @Environment(\.auv3ControlsTheme) var theme
+  @Environment(\.auv3ControlsGroupName) var groupName
   @Environment(\.scrollViewProxy) var proxy: ScrollViewProxy?
+  @State private var editedValue: String = ""
+
+  private var alertConfig: CustomAlertConfiguration {
+    var config: CustomAlertConfiguration
+    if #available(iOS 26, *) {
+      config = .liquidGlass
+    } else {
+      config = .classic
+    }
+    config = config.alert { $0.titleColor(.gray) }
+    return config
+  }
 
   public init(store: StoreOf<KnobFeature>) {
     self.store = store
@@ -313,13 +337,6 @@ public struct KnobView: View {
     .task(id: theme.knob.valueChangeDebounce) {
       await store.send(.startValueObservation(debounceMilliseconds: theme.knob.valueChangeDebounce)).finish()
     }
-    .onChange(of: store.valueEditorInfo) {
-      if let info = store.valueEditorInfo,
-         info.id == store.id,
-         case .dismissed(let value) = info.action {
-        store.send(.editorDismissed(value))
-      }
-    }
     .onChange(of: store.scrollToDestination) { _, newValue in
       guard let newValue, let proxy = proxy else { return }
       withAnimation {
@@ -327,6 +344,47 @@ public struct KnobView: View {
       }
     }
     .id(store.id)
+    .customAlert(
+      groupName.isEmpty ? store.displayName : "\(groupName) \(store.displayName)",
+      isPresented: Binding(
+        get: { store.valueEditorInfo != nil },
+        set: { _ in }
+      ))
+    {
+      // NOTE: this can be called multiple times
+      if let valueEditorInfo = store.valueEditorInfo {
+        let _ = print("customAlert - \(String(describing: store.valueEditorInfo))")
+        // Pass the theme explicitly since the alert may be hosted outside of this view's environment.
+        EditorContent(
+          text: $editedValue,
+          valueEditorInfo: valueEditorInfo,
+          theme: theme,
+          dismissAction: { accepted in
+            if accepted {
+              store.send(.editorDismissed(editedValue))
+            } else {
+              store.send(.editorDismissed(nil))
+            }
+          }
+        )
+      }
+    } actions: {
+      MultiButton {
+        Button {
+          store.send(.editorDismissed(editedValue))
+        } label: {
+          Text("OK")
+            .fontWeight(.bold)
+            .foregroundStyle(theme.colors.text)
+        }
+        Button(role: .cancel) {
+          store.send(.editorDismissed(nil))
+        } label: {
+          Text("Cancel")
+        }
+      }
+    }
+    .configureCustomAlert(alertConfig)
   }
 }
 
@@ -382,7 +440,6 @@ struct KnobViewPreview: PreviewProvider {
           }
           Text("AUParameter value: \(parameterValue)")
         }
-        .knobValueEditor()
         .onAppear {
           Task {
             let observationState = self.param.startObserving()
@@ -394,7 +451,6 @@ struct KnobViewPreview: PreviewProvider {
       }
     }
   }
-
 
   static var previews: some View {
     struct DemoDemo: View {

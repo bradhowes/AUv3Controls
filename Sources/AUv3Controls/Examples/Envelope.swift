@@ -97,6 +97,7 @@ struct EnvelopeView: View {
         KnobView(store: store.scope(state: \.sustain, action: \.sustain))
         KnobView(store: store.scope(state: \.release, action: \.release))
       }
+      .auv3ControlsGroupName(title)
     }
   }
 }
@@ -184,7 +185,6 @@ public struct EnvelopeViews: View {
       ModEnvelopeView(synth: synth)
         .auv3ControlsTheme(theme(title: "Mod"))
     }
-    .knobValueEditor()
   }
 }
 

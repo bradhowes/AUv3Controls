@@ -52,13 +52,25 @@ public struct KnobValueFormatter: Equatable, Sendable {
     }
   }
 
+  /// The type of an optional function that will be called to perform formatting with a collection of `Formatter` instances.
   typealias Proc = @Sendable (Array<Formatter>, Bool, Double) -> String
 
+  /// The collection of defined `Formatter` instances
   let formatters: [Formatter]
+  /// Function to call when asked for a formatted value from `forDisplay` method.
   let proc: Proc
-  /// The locale used when formatting values for display and editing
+  /// The locale used when formatting values for display and editing.
   public let locale: Locale
 
+  /**
+   Create new formatter using the given spec:
+
+   - parameter significantDigits the min and max significant digits that will be accepted as valid input.
+   - parameter suffixes the collection of suffixes that will be accepted on valid input. When generating values for display,
+   the default output will always use the first suffix if present. A custom `Proc` can do otherwise based on value.
+   - parameter locale the current locale to use for formatting and parsing.
+   - parameter Proc optional function to call to do perform formatting of values.
+   */
   init(
     _ significantDigits: [ClosedRange<Int>] = [1...3],
     suffixes: [String] = [""],
@@ -169,23 +181,38 @@ public struct KnobValueFormatter: Equatable, Sendable {
    - parameter secondsSigDigits: the number of digits to the right of the decimal point for seconds values
    - returns: new ``KnobValueFormatter``
    */
-  public static func seconds(millisecondsSigDigits: ClosedRange<Int> = 1...3, secondsSigDigits: ClosedRange<Int> = 1...3) -> Self {
-    Self([millisecondsSigDigits, secondsSigDigits], suffixes: ["ms", "s"]) { formatters, withSuffix, value in
-      value < 1.0 ?
+  public static func seconds(
+    millisecondsSigDigits: ClosedRange<Int> = 1...3,
+    secondsSigDigits: ClosedRange<Int> = 1...3
+  ) -> Self {
+    Self(
+      [
+        millisecondsSigDigits,
+        secondsSigDigits
+      ],
+      suffixes: ["ms", "s"]
+    ) { formatters, withSuffix, value in
+      value < 0.1 ?
       formatters[0].format(value * 1000.0, withSuffix: withSuffix) :
       formatters[1].format(value, withSuffix: withSuffix)
     }
   }
 
   /**
-   Formatter for frequencies
+   Formatter for frequencies in Herz or kiloherz depending on the value being formatted.
 
    - parameter herzSigDigits: the number of digits to the right of the decimal point if value < 1000
    - parameter kiloSigDigits: the number of digits to the right of the decimal point if value >= 1000
-   - returns: a formatter
+   - returns: new ``KnobValueFormatter``
    */
   public static func frequency(herzSigDigits: ClosedRange<Int> = 1...2, kiloSigDigits: ClosedRange<Int> = 1...3) -> Self {
-    Self([herzSigDigits, kiloSigDigits], suffixes: [" Hz", "kHz"]) { formatters, withSuffix, value in
+    Self(
+      [
+        herzSigDigits,
+        kiloSigDigits
+      ],
+      suffixes: [" Hz", "kHz"]
+    ) { formatters, withSuffix, value in
       value < 1000.0 ?
       formatters[0].format(value, withSuffix: withSuffix) :
       formatters[1].format(value / 1000.0, withSuffix: withSuffix)

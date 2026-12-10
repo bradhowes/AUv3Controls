@@ -23,26 +23,17 @@ public struct ValueEditorInfo: Equatable, Sendable {
     case none
   }
 
-  /**
-   The actions of the editor view:
-
-   * presented -- the editor view is presented to the user
-   * dismissed(String?) -- the editor view was dismissed by the user. If associated value is not nil then user
-   accepted a new value.
-   */
-  public enum Action: Equatable, Sendable {
-    case presented
-    case dismissed(String?)
-  }
-
-  /// The ID of the value being edited
-  public let id: UInt64
-  /// The display name of the value being edited
-  public let displayName: String
   /// The current formatted value
   public let value: String
-  /// The current action for the editor
-  public var action: Action = .presented
+  /// The minimum value allowed
+  public let minimumValue: Double
+  /// The formatted minimum value for this parameter (only for display purposes)
+  public let formattedMinimumValue: String
+  /// The maximum value allowed
+  public let maximumValue: Double
+  /// The formatted maximum value for this parameter (only for display purposes)
+  public let formattedMaximumValue: String
+  public let formatter: KnobValueFormatter
   /// Flag indicating if decimal separator is allowed
   public let decimalAllowed: DecimalFlag
   /// Flag indicating if value can start with a sign indicator (+ or -)
@@ -54,34 +45,43 @@ public struct ValueEditorInfo: Equatable, Sendable {
   /**
    Construct new instance that indicats the value to edit and what values can be entered in the editor.
 
-   - parameter id the unique identifier of the value being edited
-   - parameter displayName the name of the value being edited
    - parameter value the current value of the parameter as text
    - parameter decimalAllowed flag indicating if a decimal value can be entered
    - parameter signAllowed flag indicating if a "+" or "-" character can be entered as the first character of the value
    - parameter locale the locale that determines the decimal separator
    */
   public init(
-    id: UInt64,
-    displayName: String,
     value: String,
+    minimumValue: Double,
+    maximumValue: Double,
+    formatter: KnobValueFormatter,
     decimalAllowed: DecimalFlag,
     signAllowed: SignFlag,
     locale: Locale = .autoupdatingCurrent
   ) {
-    self.id = id
-    self.displayName = displayName
     self.value = value
+    self.minimumValue = minimumValue
+    self.formattedMinimumValue = "\(minimumValue)"
+    self.maximumValue = maximumValue
+    self.formattedMaximumValue = "\(maximumValue)"
+    self.formatter = formatter
     self.decimalAllowed = decimalAllowed
     self.signAllowed = signAllowed
     self.decimalSeparator = decimalAllowed == .allowed ? locale.formatStyleDecimalSeparator : ""
     self.validCharacters = "0123456789" + decimalSeparator
   }
 
-  public func isValid(_ text: String) -> Bool {
+  /**
+   Determine if the given text contains valid characters for a new value.
+
+   - parameter text the string to check
+   - returns:`true` if valid to accept the change
+   */
+  public func changeIsValid(_ text: String) -> Bool {
     var text = text
     if signAllowed == .allowed {
-      // Only allowed as first character
+      // Only allowed as first character. Remove so it passes final test. If not allowed, the final test will fail if they
+      // are present.
       if text.first == "-" || text.first == "+" {
         text = String(text.dropFirst())
       }
@@ -94,11 +94,24 @@ public struct ValueEditorInfo: Equatable, Sendable {
     }
     return text.allSatisfy { validCharacters.contains($0) }
   }
-}
 
-extension SharedKey where Self == InMemoryKey<ValueEditorInfo?>.Default {
-  static var valueEditorInfo: Self {
-    Self[.inMemory("valueEditorInfo"), default: nil]
+  public enum ValidationResult {
+    case none
+    case tooSmall
+    case tooLarge
+  }
+
+  public func validated(_ text: String) -> ValidationResult {
+    guard let value = formatter.parse(text) else {
+      return .none
+    }
+    if value < minimumValue {
+      return .tooSmall
+    } else if value > maximumValue {
+      return .tooLarge
+    } else {
+      return .none
+    }
   }
 }
 

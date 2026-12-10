@@ -272,7 +272,7 @@ struct TitleViewPreview: PreviewProvider {
       TitleView(store: store)
         .task { store.send(.valueChanged(1.24), animation: .linear) }
     }
-    .knobValueEditor()
+    // .knobValueEditor()
     .auv3ControlsTheme(theme)
   }
 }

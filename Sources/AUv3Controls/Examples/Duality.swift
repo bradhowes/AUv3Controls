@@ -85,7 +85,6 @@ public struct DualityView: View {
       .navigationTitle(Text("Duality"))
     }
     .auv3ControlsTheme(Theme())
-    .knobValueEditor()
   }
 }
 
