@@ -21,8 +21,10 @@ And below is a rendering of the same component on macOS using the "dark" color s
 
 # Change Log
 
-* v2.0.0 -- the editor features no longer accept a Theme. Instead they acquire a theme like the rest of the features: via the
-.auv3ControlsTheme environment variable.
+* v2.0.0 -- Reworked the value editor. Each KnobFeature has its own which significantly simplifies the code. The `Theme`
+definition has been broken into separate chunks for better unstanding. There is a new `@Environment` setting called 
+`auv3ControlsGroupName` which affects the title of any value editor in its hierarchy. When present, the title will be the
+concatenation of the environment value + the knob name, separated by a space.
 
 ## Controls
 
