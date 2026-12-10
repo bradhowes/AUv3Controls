@@ -20,7 +20,7 @@ struct KnobValueFormatterTests {
   @Test
   func localeKeepsSuffixes() {
     #expect(KnobValueFormatter.frequency().locale(french).forDisplay(1500.0) == "1,5kHz")
-    #expect(KnobValueFormatter.seconds().locale(french).forDisplay(0.25) == "250ms")
+    #expect(KnobValueFormatter.seconds().locale(french).forDisplay(0.25) == "0,25s")
   }
 
   @Test

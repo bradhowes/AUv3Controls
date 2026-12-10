@@ -9,31 +9,38 @@ import SwiftUI
  Presents a native SwiftUI alert with a TextField to edit the value of a KnobFeature.
  */
 struct NativeValueEditor: ViewModifier {
-  @Shared(.valueEditorInfo) var valueEditorInfo
-  @Environment(\.auv3ControlsTheme) private var theme
-  @State private var value: String = ""
-  @State private var isEditing: Bool = false
+  private let theme: Theme
+  private let title: String
+  private let store: StoreOf<KnobFeature>
+  @Binding private var editedValue: String
+  @State private var error: String = ""
   @FocusState private var focusState: Bool
+
+  init(
+    theme: Theme,
+    title: String,
+    store: StoreOf<KnobFeature>,
+    editedValue: Binding<String>
+  ) {
+    self.theme = theme
+    self.title = title
+    self.store = store
+    self._editedValue = editedValue
+  }
 
   func body(content: Content) -> some View {
     content
-      .onChange(of: valueEditorInfo) {
-        if let valueEditorInfo,
-           case .presented = valueEditorInfo.action {
-          value = valueEditorInfo.value
-          isEditing = true
-        } else {
-          isEditing = false
-        }
-      }
-      .sheet(isPresented: $isEditing) {
+      .sheet(isPresented: Binding(
+        get: { store.valueEditorInfo != nil },
+        set: { _ in }
+      )) {
         VStack(spacing: 16) {
-          if let valueEditorInfo {
-            Text(valueEditorInfo.displayName)
+          if let valueEditorInfo = store.valueEditorInfo {
+            Text(title)
               .foregroundStyle(theme.colors.text)
-            TextField("New Value", text: $value)
+            TextField("New Value", text: $editedValue)
               .focused($focusState)
-              .numericValueEditing(value: $value, valueEditorInfo: valueEditorInfo)
+              .numericValueEditing(value: $editedValue, error: $error, valueEditorInfo: valueEditorInfo)
               .font(.body)
               .onSubmit { dismiss(accepted: true) }
             HStack(spacing: 32) {
@@ -61,17 +68,7 @@ struct NativeValueEditor: ViewModifier {
   }
 
   private func dismiss(accepted: Bool) {
-    if var valueEditorInfo {
-      // Communicate the change to the knob -- the knob is responsible for setting the shared value to nil.
-      valueEditorInfo.action = .dismissed(accepted ? value : nil)
-      $valueEditorInfo.withLock { $0 = valueEditorInfo }
-    }
-  }
-}
-
-extension View {
-  public func knobNativeValueEditor() -> some View {
-    modifier(NativeValueEditor())
+    store.send(.editorDismissed(accepted ? editedValue : nil))
   }
 }
 

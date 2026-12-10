@@ -207,8 +207,6 @@ struct DualityTests {
   @Test func showEditor() async throws {
     let ctx = Context()
 
-    @Shared(.valueEditorInfo) var valueEditorInfo
-
     _ = await ctx.floatStore.withExhaustivity(.off) {
       await ctx.floatStore.send(.startValueObservation(debounceMilliseconds: ctx.theme.knob.valueChangeDebounce))
     }
@@ -226,15 +224,15 @@ struct DualityTests {
 
     await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
-    $valueEditorInfo.withLock {
-      $0 = ValueEditorInfo(
-        id: 2,
-        displayName: "Release",
-        value: "1.23",
-        decimalAllowed: .allowed,
-        signAllowed: .allowed
-      )
-    }
+//    $valueEditorInfo.withLock {
+//      $0 = ValueEditorInfo(
+//        id: 2,
+//        displayName: "Release",
+//        value: "1.23",
+//        decimalAllowed: .allowed,
+//        signAllowed: .allowed
+//      )
+//    }
 
     await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 

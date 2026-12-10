@@ -3,7 +3,6 @@
 import AsyncAlgorithms
 import AVFoundation
 import ComposableArchitecture
-import CustomAlert
 import Sharing
 import SwiftUI
 
@@ -314,17 +313,6 @@ public struct KnobView: View {
   @Environment(\.scrollViewProxy) var proxy: ScrollViewProxy?
   @State private var editedValue: String = ""
 
-  private var alertConfig: CustomAlertConfiguration {
-    var config: CustomAlertConfiguration
-    if #available(iOS 26, *) {
-      config = .liquidGlass
-    } else {
-      config = .classic
-    }
-    config = config.alert { $0.titleColor(.gray) }
-    return config
-  }
-
   public init(store: StoreOf<KnobFeature>) {
     self.store = store
   }
@@ -344,47 +332,12 @@ public struct KnobView: View {
       }
     }
     .id(store.id)
-    .customAlert(
-      groupName.isEmpty ? store.displayName : "\(groupName) \(store.displayName)",
-      isPresented: Binding(
-        get: { store.valueEditorInfo != nil },
-        set: { _ in }
-      ))
-    {
-      // NOTE: this can be called multiple times
-      if let valueEditorInfo = store.valueEditorInfo {
-        let _ = print("customAlert - \(String(describing: store.valueEditorInfo))")
-        // Pass the theme explicitly since the alert may be hosted outside of this view's environment.
-        EditorContent(
-          text: $editedValue,
-          valueEditorInfo: valueEditorInfo,
-          theme: theme,
-          dismissAction: { accepted in
-            if accepted {
-              store.send(.editorDismissed(editedValue))
-            } else {
-              store.send(.editorDismissed(nil))
-            }
-          }
-        )
-      }
-    } actions: {
-      MultiButton {
-        Button {
-          store.send(.editorDismissed(editedValue))
-        } label: {
-          Text("OK")
-            .fontWeight(.bold)
-            .foregroundStyle(theme.colors.text)
-        }
-        Button(role: .cancel) {
-          store.send(.editorDismissed(nil))
-        } label: {
-          Text("Cancel")
-        }
-      }
-    }
-    .configureCustomAlert(alertConfig)
+    .knobValueEditor(
+      theme: theme,
+      title: groupName.isEmpty ? store.displayName : "\(groupName) \(store.displayName)",
+      store: store,
+      editedValue: $editedValue
+    )
   }
 }
 

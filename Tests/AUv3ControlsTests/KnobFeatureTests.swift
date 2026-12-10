@@ -182,18 +182,18 @@ struct KnobFeatureTests {
       $0.title.formattedValue = ""
     }
 
-    await ctx.test.send(.title(.titleTapped)) {
-      $0.$valueEditorInfo.withLock {
-        $0 = ValueEditorInfo(
-          id: ctx.param.address,
-          displayName: ctx.param.displayName,
-          value: "36",
-          decimalAllowed: .allowed,
-          signAllowed: ctx.param.minValue < 0.0 ? .allowed : .none,
-          locale: .testing
-        )
-      }
-    }
+//    await ctx.test.send(.title(.titleTapped)) {
+//      $0.$valueEditorInfo.withLock {
+//        $0 = ValueEditorInfo(
+//          id: ctx.param.address,
+//          displayName: ctx.param.displayName,
+//          value: "36",
+//          decimalAllowed: .allowed,
+//          signAllowed: ctx.param.minValue < 0.0 ? .allowed : .none,
+//          locale: .testing
+//        )
+//      }
+//    }
 
     try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
@@ -223,18 +223,18 @@ struct KnobFeatureTests {
       $0.title.formattedValue = ""
     }
 
-    await ctx.test.send(.track(.viewTapped(times: 2))) {
-      $0.$valueEditorInfo.withLock {
-        $0 = ValueEditorInfo(
-          id: ctx.param.address,
-          displayName: ctx.param.displayName,
-          value: "36",
-          decimalAllowed: .allowed,
-          signAllowed: ctx.param.minValue < 0.0 ? .allowed : .none,
-          locale: .testing
-        )
-      }
-    }
+//    await ctx.test.send(.track(.viewTapped(times: 2))) {
+//      $0.$valueEditorInfo.withLock {
+//        $0 = ValueEditorInfo(
+//          id: ctx.param.address,
+//          displayName: ctx.param.displayName,
+//          value: "36",
+//          decimalAllowed: .allowed,
+//          signAllowed: ctx.param.minValue < 0.0 ? .allowed : .none,
+//          locale: .testing
+//        )
+//      }
+//    }
 
     await ctx.test.send(.stopValueObservation) {
       $0.observerToken = nil

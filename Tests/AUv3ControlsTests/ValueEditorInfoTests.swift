@@ -9,61 +9,73 @@ struct ValueEditorInfoTests {
 
   @Test
   func isValidDecimalSign() {
-    let vei = ValueEditorInfo(id: 1, displayName: "Foo", value: "0.0", decimalAllowed: .allowed, signAllowed: .allowed, locale: .testing)
-    #expect(vei.isValid(""))
-    #expect(vei.isValid("+"))
-    #expect(vei.isValid("+1"))
-    #expect(vei.isValid("+10.0"))
+    let vei = ValueEditorInfo(
+      value: "0.0",
+      minimumValue: 0.0,
+      maximumValue: 100.0,
+      formatter: KnobValueFormatter.general(),
+      decimalAllowed: .allowed,
+      signAllowed: .allowed,
+      locale: .testing
+    )
+    #expect(vei.changeIsValid(""))
+    #expect(vei.changeIsValid("+"))
+    #expect(vei.changeIsValid("+1"))
+    #expect(vei.changeIsValid("+10.0"))
 
-    #expect(!vei.isValid("a"))
-    #expect(!vei.isValid("+a"))
-    #expect(!vei.isValid("+1a"))
-    #expect(!vei.isValid("+10-"))
-    #expect(!vei.isValid("+10.0."))
-    #expect(!vei.isValid("+10.0.0"))
+    #expect(!vei.changeIsValid("a"))
+    #expect(!vei.changeIsValid("+a"))
+    #expect(!vei.changeIsValid("+1a"))
+    #expect(!vei.changeIsValid("+10-"))
+    #expect(!vei.changeIsValid("+10.0."))
+    #expect(!vei.changeIsValid("+10.0.0"))
   }
 
   @Test
   func isValidNoDecimalSign() {
-    let vei = ValueEditorInfo(id: 1, displayName: "Foo", value: "0.0", decimalAllowed: .none, signAllowed: .allowed, locale: .testing)
-    #expect(vei.isValid(""))
-    #expect(vei.isValid("+"))
-    #expect(vei.isValid("+1"))
-    #expect(vei.isValid("+100"))
+    let vei = ValueEditorInfo(
+      value: "0.0",
+      minimumValue: 0.0,
+      maximumValue: 100.0,
+      formatter: KnobValueFormatter.general(),
+      decimalAllowed: .none,
+      signAllowed: .allowed,
+      locale: .testing
+    )
+    #expect(vei.changeIsValid(""))
+    #expect(vei.changeIsValid("+"))
+    #expect(vei.changeIsValid("+1"))
+    #expect(vei.changeIsValid("+100"))
 
-    #expect(!vei.isValid("a"))
-    #expect(!vei.isValid("+a"))
-    #expect(!vei.isValid("+1a"))
-    #expect(!vei.isValid("+10."))
+    #expect(!vei.changeIsValid("a"))
+    #expect(!vei.changeIsValid("+a"))
+    #expect(!vei.changeIsValid("+1a"))
+    #expect(!vei.changeIsValid("+10."))
   }
 
   @Test
   func isValidNoDecimalNoSign() {
-    let vei = ValueEditorInfo(id: 1, displayName: "Foo", value: "0.0", decimalAllowed: .none, signAllowed: .none, locale: .testing)
-    #expect(vei.isValid(""))
-    #expect(vei.isValid("1"))
-    #expect(vei.isValid("12"))
+    let vei = ValueEditorInfo(
+      value: "0.0",
+      minimumValue: 0.0,
+      maximumValue: 100.0,
+      formatter: KnobValueFormatter.general(),
+      decimalAllowed: .none,
+      signAllowed: .none,
+      locale: .testing
+    )
+    #expect(vei.changeIsValid(""))
+    #expect(vei.changeIsValid("1"))
+    #expect(vei.changeIsValid("12"))
 
-    #expect(!vei.isValid("+"))
-    #expect(!vei.isValid("+1"))
-    #expect(!vei.isValid("+100"))
-    #expect(!vei.isValid("-100"))
+    #expect(!vei.changeIsValid("+"))
+    #expect(!vei.changeIsValid("+1"))
+    #expect(!vei.changeIsValid("+100"))
+    #expect(!vei.changeIsValid("-100"))
 
-    #expect(!vei.isValid("a"))
-    #expect(!vei.isValid("+a"))
-    #expect(!vei.isValid("+1a"))
-    #expect(!vei.isValid("10."))
-  }
-
-  @Test
-  func nilSharedKey() {
-    @Shared(.valueEditorInfo) var vei
-    #expect(vei == nil)
-  }
-
-  @Test
-  func sharedKey() {
-    @Shared(.valueEditorInfo) var vei = .init(id: 1, displayName: "Foo", value: "0.0", decimalAllowed: .allowed, signAllowed: .allowed, locale: .testing)
-    #expect(vei?.isValid("-1.23") == true)
+    #expect(!vei.changeIsValid("a"))
+    #expect(!vei.changeIsValid("+a"))
+    #expect(!vei.changeIsValid("+1a"))
+    #expect(!vei.changeIsValid("10."))
   }
 }
