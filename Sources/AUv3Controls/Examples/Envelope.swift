@@ -166,11 +166,11 @@ public struct EnvelopeViews: View {
     theme.knob.valueStrokeStyle = StrokeStyle(lineWidth: 3, lineCap: .round)
 
     if title == "Mod" {
-      theme.colors.controlForeground = theme.taggedColor(.controlForegroundColor, default: .red)
+      theme.colors.controlForeground = theme.taggedColor(.controlForeground, default: .red)
       let defaultTextColor = Color.red.mix(with: Color.black, by: 0.15)
-      theme.colors.text = theme.taggedColor(.textColor, default: defaultTextColor)
-      theme.colors.editorCancelButton = theme.taggedColor(.editorCancelButtonColor, default: defaultTextColor)
-      theme.colors.editorOKButton = theme.taggedColor(.editorOKButtonColor, default: defaultTextColor)
+      theme.colors.text = theme.taggedColor(.text, default: defaultTextColor)
+      theme.colors.editorCancelButton = theme.taggedColor(.editorCancelButton, default: defaultTextColor)
+      theme.colors.editorOKButton = theme.taggedColor(.editorOKButton, default: defaultTextColor)
       theme.toggle.onIndicatorSystemName = "arrowtriangle.down.fill"
       theme.toggle.offIndicatorSystemName = "arrowtriangle.down"
     }

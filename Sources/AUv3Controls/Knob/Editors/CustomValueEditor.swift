@@ -39,45 +39,50 @@ struct CustomValueEditor: ViewModifier {
   func body(content: Content) -> some View {
     content
       .customAlert(
-        title,
+        {
+          Text(title)
+            .font(.headline)
+            .foregroundStyle(theme.colors.text)
+        }(),
         isPresented: Binding(
           get: { store.valueEditorInfo != nil },
           set: { _ in }
-        ))
-    {
-      // NOTE: this can be called multiple times
-      if let valueEditorInfo = store.valueEditorInfo {
-        let _ = print("customAlert - \(String(describing: store.valueEditorInfo))")
-        // Pass the theme explicitly since the alert may be hosted outside of this view's environment.
-        EditorContent(
-          text: $editedValue,
-          valueEditorInfo: valueEditorInfo,
-          theme: theme,
-          dismissAction: { accepted in
-            if accepted {
+        ),
+        content: {
+          // NOTE: this can be called multiple times
+          if let valueEditorInfo = store.valueEditorInfo {
+            let _ = print("customAlert - \(String(describing: store.valueEditorInfo))")
+            EditorContent(
+              text: $editedValue,
+              valueEditorInfo: valueEditorInfo,
+              theme: theme,
+              dismissAction: { accepted in
+                if accepted {
+                  store.send(.editorDismissed(editedValue))
+                } else {
+                  store.send(.editorDismissed(nil))
+                }
+              }
+            )
+          }
+        },
+        actions: {
+          MultiButton {
+            Button {
               store.send(.editorDismissed(editedValue))
-            } else {
+            } label: {
+              Text("OK")
+                .fontWeight(.bold)
+                .foregroundStyle(theme.colors.text)
+            }
+            Button(role: .cancel) {
               store.send(.editorDismissed(nil))
+            } label: {
+              Text("Cancel")
             }
           }
-        )
-      }
-    } actions: {
-      MultiButton {
-        Button {
-          store.send(.editorDismissed(editedValue))
-        } label: {
-          Text("OK")
-            .fontWeight(.bold)
-            .foregroundStyle(theme.colors.text)
         }
-        Button(role: .cancel) {
-          store.send(.editorDismissed(nil))
-        } label: {
-          Text("Cancel")
-        }
-      }
-    }
+      )
     .configureCustomAlert(alertConfig)
   }
 
@@ -123,7 +128,6 @@ struct EditorContent: View {
     self.theme = theme
     self.dismissAction = dismissAction
     self.error = ""
-    self.text = valueEditorInfo.value
   }
 
   var body: some View {
@@ -136,6 +140,7 @@ struct EditorContent: View {
       Spacer()
       Text("Max: \(valueEditorInfo.formattedMaximumValue)")
     }
+    .font(.callout)
     TextField("New Value", text: $text)
       .clearButton(text: $text, offset: 8)
       .focused($isFocused)
@@ -151,6 +156,7 @@ struct EditorContent: View {
       .onAppear {
         // text = valueEditorInfo.value
         isFocused = true
+        text = valueEditorInfo.value
       }
   }
 }

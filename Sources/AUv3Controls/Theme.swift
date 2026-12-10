@@ -58,20 +58,20 @@ public struct Theme: Sendable, Equatable {
       editorOKButton: .clear
     )
 
-    let text = taggedColor(.textColor, default: Color.orange.mix(with: Color.black, by: 0.15))
+    let text = taggedColor(.text, default: Color.orange.mix(with: Color.black, by: 0.15))
     self.colors = .init(
       controlBackground: taggedColor(
-        .controlBackgroundColor,
+        .controlBackground,
         defaults: [
           Color.gray.mix(with: Color.white, by: 0.5),
           Color.black.mix(with: Color.white, by: 0.2)
         ]
       ),
-      controlForeground: taggedColor(.controlForegroundColor, default: Color.orange),
+      controlForeground: taggedColor(.controlForeground, default: Color.orange),
       text: text,
-      editorBackground: taggedColor(.editorBackgroundColor, defaults: Color.gray.lighterDarker(by: 0.70)),
-      editorCancelButton: taggedColor(.editorCancelButtonColor, default: text),
-      editorOKButton: taggedColor(.editorOKButtonColor, default: text)
+      editorBackground: taggedColor(.editorBackground, defaults: Color.gray.lighterDarker(by: 0.70)),
+      editorCancelButton: taggedColor(.editorCancelButton, default: .primary),
+      editorOKButton: taggedColor(.editorOKButton, default: text)
     )
   }
 }
@@ -114,24 +114,24 @@ extension Theme {
     /// Obtain the color for the given tag.
     public func color(for tag: ColorTag) -> Color {
       switch tag {
-      case .controlBackgroundColor: return controlBackground
-      case .controlForegroundColor: return controlForeground
-      case .editorBackgroundColor: return editorBackground
-      case .editorCancelButtonColor: return editorCancelButton
-      case .editorOKButtonColor: return editorOKButton
-      case .textColor: return text
+      case .controlBackground: return controlBackground
+      case .controlForeground: return controlForeground
+      case .editorBackground: return editorBackground
+      case .editorCancelButton: return editorCancelButton
+      case .editorOKButton: return editorOKButton
+      case .text: return text
       }
     }
   }
 
   /// Identifiers for the theme colors. The raw values are used to build the names of color assets.
   public enum ColorTag: String {
-    case controlBackgroundColor
-    case controlForegroundColor
-    case editorBackgroundColor
-    case editorCancelButtonColor
-    case editorOKButtonColor
-    case textColor
+    case controlBackground
+    case controlForeground
+    case editorBackground
+    case editorCancelButton
+    case editorOKButton
+    case text
   }
 
   /**

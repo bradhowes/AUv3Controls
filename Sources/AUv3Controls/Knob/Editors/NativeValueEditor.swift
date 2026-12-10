@@ -13,8 +13,6 @@ struct NativeValueEditor: ViewModifier {
   private let title: String
   private let store: StoreOf<KnobFeature>
   @Binding private var editedValue: String
-  @State private var error: String = ""
-  @FocusState private var focusState: Bool
 
   init(
     theme: Theme,
@@ -34,35 +32,18 @@ struct NativeValueEditor: ViewModifier {
         get: { store.valueEditorInfo != nil },
         set: { _ in }
       )) {
-        VStack(spacing: 16) {
-          if let valueEditorInfo = store.valueEditorInfo {
-            Text(title)
-              .foregroundStyle(theme.colors.text)
-            TextField("New Value", text: $editedValue)
-              .focused($focusState)
-              .numericValueEditing(value: $editedValue, error: $error, valueEditorInfo: valueEditorInfo)
-              .font(.body)
-              .onSubmit { dismiss(accepted: true) }
-            HStack(spacing: 32) {
-              Button {
-                dismiss(accepted: true)
-              } label: {
-                Text("OK")
-              }
-              .themedButton(theme, tag: .editorOKButtonColor)
-              Button(role: .cancel) {
-                dismiss(accepted: false)
-              } label: {
-                Text("Cancel")
-              }
-              .themedButton(theme, tag: .editorCancelButtonColor)
+        if let valueEditorInfo = store.valueEditorInfo {
+          EditorContent(
+            title: title,
+            text: $editedValue,
+            valueEditorInfo: valueEditorInfo,
+            theme: theme,
+            dismissAction: { accepted in
+              store.send(.editorDismissed(accepted ? editedValue : nil))
             }
-          }
-        }
-        .padding(16)
-        .frame(maxWidth: 200)
-        .onAppear {
-          focusState = true
+          )
+          .padding(16)
+          .frame(maxWidth: 300)
         }
       }
   }
@@ -72,7 +53,74 @@ struct NativeValueEditor: ViewModifier {
   }
 }
 
+struct EditorContent: View {
+  private let title: String
+  private let valueEditorInfo: ValueEditorInfo
+  private let theme: Theme
+  private let dismissAction: ((Bool) -> Void)?
+
+  @Binding private var text: String
+  @FocusState private var isFocused
+  @State private var error: String
+
+  init(
+    title: String,
+    text: Binding<String>,
+    valueEditorInfo: ValueEditorInfo,
+    theme: Theme,
+    dismissAction: ((Bool) -> Void)?
+  ) {
+    self.title = title
+    self._text = text
+    self.valueEditorInfo = valueEditorInfo
+    self.theme = theme
+    self.dismissAction = dismissAction
+    self.error = ""
+  }
+
+  var body: some View {
+    VStack(spacing: 16) {
+      Text(title)
+        .foregroundStyle(theme.colors.text)
+      TextField("New Value", text: $text)
+        .focused($isFocused)
+        .numericValueEditing(value: $text, error: $error, valueEditorInfo: valueEditorInfo)
+        .font(.body)
+        .onSubmit { dismissAction?(true) }
+      HStack {
+        Text("Min: \(valueEditorInfo.formattedMinimumValue)")
+        Spacer()
+        Text(error)
+          .foregroundStyle(Color.red)
+          .fontWeight(.bold)
+        Spacer()
+        Text("Max: \(valueEditorInfo.formattedMaximumValue)")
+      }
+      .font(.callout)
+      HStack(spacing: 32) {
+        Button {
+          dismissAction?(true)
+        } label: {
+          Text("OK")
+        }
+        .themedButton(theme, tag: .text)
+        Button(role: .cancel) {
+          dismissAction?(false)
+        } label: {
+          Text("Cancel")
+        }
+        .themedButton(theme, tag: .editorCancelButton)
+      }
+    }
+    .onAppear {
+      isFocused = true
+      text = valueEditorInfo.value
+    }
+  }
+}
+
 // Derived from https://stackoverflow.com/a/58423631/629836
+
 
 extension View {
   func themedButton(_ theme: Theme, tag: Theme.ColorTag) -> some View {
