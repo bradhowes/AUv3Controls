@@ -18,7 +18,7 @@ public struct CheckedToggleStyle: ToggleStyle {
         Image(systemName: configuration.isOn ? theme.toggle.onIndicatorSystemName : theme.toggle.offIndicatorSystemName)
           .font(theme.toggle.indicatorFont)
           .foregroundStyle(theme.colors.controlForeground)
-          // Decorative only -- the Toggle already reports its on/off state to assistive technologies.
+          // Decorative only -- the on/off state is reported via the accessibility value below.
           .accessibilityHidden(true)
           .animation(.smooth, value: configuration.isOn)
         configuration.label
@@ -29,6 +29,9 @@ public struct CheckedToggleStyle: ToggleStyle {
       }
     }
     .buttonStyle(.borderless)
+    // The style renders a Button, so explicitly report toggle semantics and the current state to assistive technologies.
+    .accessibilityAddTraits(.isToggle)
+    .accessibilityValue(configuration.isOn ? "On" : "Off")
   }
 }
 

@@ -114,6 +114,10 @@ public struct KnobFeature {
   // public enum Action: BindableAction, Equatable, Sendable {
   public enum Action: Equatable, Sendable {
     // case binding(BindingAction<State>)
+    /// VoiceOver adjustable action -- move the knob value up (`true`) or down (`false`) by ``accessibilityNormStep``.
+    case accessibilityAdjust(increment: Bool)
+    /// VoiceOver custom action -- show the value editor so a new value can be entered.
+    case accessibilityEditValue
     case editorDismissed(String?)
     case setValue(Double)
     case setValueSilently(Double)
@@ -123,6 +127,9 @@ public struct KnobFeature {
     case track(TrackFeature.Action)
     case valueChanged(Double)
   }
+
+  /// The amount in normalized space (0.0-1.0) that a single VoiceOver increment/decrement changes the knob.
+  public static let accessibilityNormStep: Double = 0.01
 
   private let notifyTrackValueChanged: ((AUParameterAddress) -> Void)?
 
@@ -144,6 +151,8 @@ public struct KnobFeature {
     Reduce { state, action in
       switch action {
       // case .binding: return .none
+      case .accessibilityAdjust(let increment): return accessibilityAdjust(&state, increment: increment)
+      case .accessibilityEditValue: return showEditor(&state)
       case .editorDismissed(let value): return editorDismissed(&state, value: value)
       case .setValue(let value): return setValue(&state, value: value, silently: false)
       case .setValueSilently(let value): return setValue(&state, value: value, silently: true)
@@ -158,6 +167,26 @@ public struct KnobFeature {
 }
 
 private extension KnobFeature {
+
+  /**
+   Change the knob value by one VoiceOver step. The step is done in normalized space so that logarithmic knobs move
+   in the same perceptual increments as when dragged. The track norm is updated immediately so that the
+   accessibility value reported to VoiceOver reflects the change right away.
+
+   - parameter state the mutable state for the action
+   - parameter increment if `true` increase the value, otherwise decrease it
+   */
+  func accessibilityAdjust(_ state: inout State, increment: Bool) -> Effect<Action> {
+    let delta = increment ? Self.accessibilityNormStep : -Self.accessibilityNormStep
+    let norm = (state.track.norm + delta).clamped(to: 0.0...1.0)
+    guard norm != state.track.norm else { return .none }
+    state.track.norm = norm
+    let value = state.normValueTransform.normToValue(norm)
+    return .merge(
+      trackValueChanged(state: state, value: value, cause: .value),
+      .send(.title(.valueChanged(value)))
+    )
+  }
 
   /**
    Notification that the value editor is no longer active. Note that this may be called multiple times in a row, usually with
@@ -304,19 +333,34 @@ public struct KnobView: View {
     self.store = store
   }
 
+  private var title: String { groupName.isEmpty ? store.displayName : "\(groupName) \(store.displayName)" }
+
   public var body: some View {
     VStack(alignment: .center, spacing: theme.knob.titleGap) {
       TrackView(store: store.scope(state: \.track, action: \.track))
       TitleView(store: store.scope(state: \.title, action: \.title))
     }
+    // Present the knob to assistive technologies as a single adjustable control. The child views are visual only.
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(title)
+    .accessibilityValue(store.formatter.forDisplay(store.value))
+    .accessibilityHint("Swipe up or down to adjust. Use the Edit Value action to enter a value.")
+    .accessibilityAdjustableAction { direction in
+      guard enabled else { return }
+      switch direction {
+      case .increment: store.send(.accessibilityAdjust(increment: true))
+      case .decrement: store.send(.accessibilityAdjust(increment: false))
+      @unknown default: break
+      }
+    }
+    .accessibilityAction(named: "Edit Value") {
+      guard enabled else { return }
+      store.send(.accessibilityEditValue)
+    }
     .task(id: theme.knob.valueChangeDebounce) {
       await store.send(.startValueObservation(debounceMilliseconds: theme.knob.valueChangeDebounce)).finish()
     }
-    .knobValueEditor(
-      theme: theme,
-      title: groupName.isEmpty ? store.displayName : "\(groupName) \(store.displayName)",
-      store: store
-    )
+    .knobValueEditor(theme: theme, title: title, store: store)
     // .id(store.id)
   }
 }

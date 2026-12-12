@@ -246,6 +246,76 @@ struct KnobFeatureTests {
   }
 
   @MainActor
+  @Test func accessibilityAdjust() async throws {
+    let ctx = Context()
+    @Dependency(\.continuousClock) var clock
+
+    await ctx.test.send(.accessibilityAdjust(increment: true)) {
+      $0.track.norm = 0.01
+    }
+    await ctx.test.receive(.title(.valueChanged(1))) {
+      $0.title.value = 1
+      $0.title.formattedValue = "1"
+    }
+    try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
+    await ctx.test.receive(.title(.valueDisplayTimerFired)) {
+      $0.title.formattedValue = ""
+    }
+    #expect(ctx.param.value == 1.0)
+
+    await ctx.test.send(.accessibilityAdjust(increment: false)) {
+      $0.track.norm = 0.0
+    }
+    await ctx.test.receive(.title(.valueChanged(0))) {
+      $0.title.value = 0
+      $0.title.formattedValue = "0"
+    }
+    try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
+    await ctx.test.receive(.title(.valueDisplayTimerFired)) {
+      $0.title.formattedValue = ""
+    }
+    #expect(ctx.param.value == 0.0)
+
+    // Already at the minimum, so nothing changes.
+    await ctx.test.send(.accessibilityAdjust(increment: false))
+    await ctx.test.finish()
+    #expect(ctx.changed[1] == 2)
+  }
+
+  @MainActor
+  @Test func accessibilityEditValue() async throws {
+    let ctx = Context()
+    await ctx.test.send(.accessibilityEditValue) {
+      $0.valueEditorInfo = ValueEditorInfo(
+        value: "0",
+        minimumValue: 0.0,
+        maximumValue: 100.0,
+        formatter: $0.formatter,
+        decimalAllowed: .allowed,
+        signAllowed: .none,
+        locale: $0.formatter.locale
+      )
+    }
+    await ctx.test.send(.editorDismissed("42")) {
+      $0.valueEditorInfo = nil
+    }
+    await ctx.test.receive(.title(.valueChanged(42))) {
+      $0.title.value = 42
+      $0.title.formattedValue = "42"
+    }
+    await ctx.test.receive(.track(.valueChanged(42))) {
+      $0.track.norm = 0.42
+    }
+    @Dependency(\.continuousClock) var clock
+    try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
+    await ctx.test.receive(.title(.valueDisplayTimerFired)) {
+      $0.title.formattedValue = ""
+    }
+    await ctx.test.finish()
+    #expect(ctx.param.value == 42.0)
+  }
+
+  @MainActor
   @Test func loneStopObservation() async {
     let ctx = Context()
     await ctx.test.send(.stopValueObservation)

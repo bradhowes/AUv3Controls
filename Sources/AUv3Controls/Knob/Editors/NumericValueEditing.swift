@@ -52,7 +52,51 @@ public struct NumericValueEditing: ViewModifier {
   }
 }
 
+/**
+ Accessibility support for the value editor TextField. Gives the field a descriptive label and hint, moves VoiceOver
+ focus to it when the editor appears so that a new value can be typed immediately, and announces validation errors as
+ they occur. Submitting (Return) accepts the value, as does the editor's OK button.
+ */
+struct ValueEditorAccessibility: ViewModifier {
+  let displayName: String
+  let minimumValue: String
+  let maximumValue: String
+  let error: String
+  @AccessibilityFocusState private var isAccessibilityFocused: Bool
+
+  func body(content: Content) -> some View {
+    content
+      .accessibilityLabel("New value for \(displayName)")
+      .accessibilityHint("Enter a value from \(minimumValue) to \(maximumValue), then press Return to accept.")
+      .accessibilityFocused($isAccessibilityFocused)
+      .task {
+        // Give the presentation a moment to settle before moving VoiceOver focus into it.
+        try? await Task.sleep(for: .milliseconds(250))
+        isAccessibilityFocused = true
+      }
+      .onChange(of: error) { _, newValue in
+        if !newValue.isEmpty {
+          AccessibilityNotification.Announcement(newValue).post()
+        }
+      }
+  }
+}
+
 extension View {
+  func valueEditorAccessibility(
+    displayName: String,
+    minimumValue: String,
+    maximumValue: String,
+    error: String
+  ) -> some View {
+    modifier(ValueEditorAccessibility(
+      displayName: displayName,
+      minimumValue: minimumValue,
+      maximumValue: maximumValue,
+      error: error
+    ))
+  }
+
   public func numericValueEditing(
     store: StoreOf<KnobFeature>,
     value: Binding<String>,

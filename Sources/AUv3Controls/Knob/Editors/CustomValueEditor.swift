@@ -107,6 +107,8 @@ struct EditorContent: View {
       Text(error)
         .foregroundStyle(Color.red)
         .fontWeight(.bold)
+        // Errors are announced when they change (see below), so skip the empty placeholder when navigating.
+        .accessibilityHidden(error.isEmpty)
       Spacer()
       Text("Max: \(maximumValue)")
     }
@@ -114,6 +116,12 @@ struct EditorContent: View {
     TextField("New Value", text: $text, selection: $selection)
       .clearButton(text: $text, offset: 8)
       .focused($isFocused)
+      .valueEditorAccessibility(
+        displayName: store.displayName,
+        minimumValue: minimumValue,
+        maximumValue: maximumValue,
+        error: error
+      )
       .numericValueEditing(store: store, value: $text, error: $error)
       .font(.body)
       .foregroundColor(theme.colors.text)
