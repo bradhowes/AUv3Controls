@@ -12,18 +12,16 @@ struct NativeValueEditor: ViewModifier {
   private let theme: Theme
   private let title: String
   private let store: StoreOf<KnobFeature>
-  @Binding private var editedValue: String
+  @State private var text: String = ""
 
   init(
     theme: Theme,
     title: String,
     store: StoreOf<KnobFeature>,
-    editedValue: Binding<String>
   ) {
     self.theme = theme
     self.title = title
     self.store = store
-    self._editedValue = editedValue
   }
 
   func body(content: Content) -> some View {
@@ -34,12 +32,13 @@ struct NativeValueEditor: ViewModifier {
       )) {
         if let valueEditorInfo = store.valueEditorInfo {
           EditorContent(
-            title: title,
-            text: $editedValue,
-            valueEditorInfo: valueEditorInfo,
             theme: theme,
+            store: store,
+            title: title,
+            text: $text,
+            valueEditorInfo: valueEditorInfo,
             dismissAction: { accepted in
-              store.send(.editorDismissed(accepted ? editedValue : nil))
+              store.send(.editorDismissed(accepted ? text : nil))
             }
           )
           .padding(16)
@@ -49,14 +48,15 @@ struct NativeValueEditor: ViewModifier {
   }
 
   private func dismiss(accepted: Bool) {
-    store.send(.editorDismissed(accepted ? editedValue : nil))
+    store.send(.editorDismissed(accepted ? text : nil))
   }
 }
 
 struct EditorContent: View {
+  private let theme: Theme
+  private let store: StoreOf<KnobFeature>
   private let title: String
   private let valueEditorInfo: ValueEditorInfo
-  private let theme: Theme
   private let dismissAction: ((Bool) -> Void)?
 
   @Binding private var text: String
@@ -66,16 +66,18 @@ struct EditorContent: View {
   @State private var hasSelectedInitialValue = false
 
   init(
+    theme: Theme,
+    store: StoreOf<KnobFeature>,
     title: String,
     text: Binding<String>,
     valueEditorInfo: ValueEditorInfo,
-    theme: Theme,
     dismissAction: ((Bool) -> Void)?
   ) {
+    self.theme = theme
+    self.store = store
     self.title = title
     self._text = text
     self.valueEditorInfo = valueEditorInfo
-    self.theme = theme
     self.dismissAction = dismissAction
   }
 
@@ -85,8 +87,8 @@ struct EditorContent: View {
         .foregroundStyle(theme.colors.text)
       TextField("New Value", text: $text, selection: $selection)
         .focused($isFocused)
-        .numericValueEditing(value: $text, error: $error, valueEditorInfo: valueEditorInfo)
         .font(.body)
+        .numericValueEditing(store: store, value: $text, error: $error)
         .foregroundStyle(theme.colors.text)
         .padding(4)
         .onSubmit { dismissAction?(true) }
