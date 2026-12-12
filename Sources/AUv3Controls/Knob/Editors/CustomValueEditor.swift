@@ -35,13 +35,10 @@ struct CustomValueEditor: ViewModifier {
   }
   func body(content: Content) -> some View {
     content
-    // Always create the alert and the content for it -- don't use conditional logic below.
       .customAlert(
-        {
-          Text(title)
-            .font(.headline)
-            .foregroundStyle(theme.colors.text)
-        }(),
+        Text(title)
+          .font(.headline)
+          .foregroundStyle(theme.colors.text),
         isPresented: Binding(get: { store.valueEditorInfo != nil }, set: { _ in }),
         content: {
           EditorContent(
@@ -70,21 +67,10 @@ struct CustomValueEditor: ViewModifier {
       .configureCustomAlert(alertConfig)
       .onChange(of: store.valueEditorInfo) { _, newValue in
         if let newValue {
-          print("-- CustomValueEditor.onChange \(newValue)")
           text = newValue.value
         }
       }
   }
-}
-
-/**
- Holds the text being edited so that it is available to the OK button in the alert actions. This is deliberately a
- plain (non-observable) reference type: changes made while typing must not cause `CustomValueEditor` to update, since
- that rebuilds the alert content and disrupts the TextField while the user is typing.
- */
-@MainActor
-final class EditBuffer {
-  var text: String = ""
 }
 
 /**
