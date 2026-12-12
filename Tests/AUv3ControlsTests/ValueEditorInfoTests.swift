@@ -78,4 +78,21 @@ struct ValueEditorInfoTests {
     #expect(!vei.changeIsValid("+1a"))
     #expect(!vei.changeIsValid("10."))
   }
+
+  @Test func validated() async throws {
+    let vei = ValueEditorInfo(
+      value: "0.0",
+      minimumValue: 10.0,
+      maximumValue: 100.0,
+      formatter: KnobValueFormatter.general(),
+      decimalAllowed: .allowed,
+      signAllowed: .none,
+      locale: .testing
+    )
+    #expect(vei.validated("") == .none)
+    #expect(vei.validated("0.0") == .tooSmall)
+    #expect(vei.validated("9.9") == .tooSmall)
+    #expect(vei.validated("100.0") == .none)
+    #expect(vei.validated("100.1") == .tooLarge)
+  }
 }

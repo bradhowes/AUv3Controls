@@ -28,6 +28,8 @@ extension TextField {
   }
 }
 
+#if DEBUG
+
 private struct Demo: View {
   @State var text: String
   @FocusState var displayNameFieldIsFocused: Bool
@@ -50,8 +52,6 @@ private struct Demo: View {
     }
   }
 }
-
-#if DEBUG
 
 struct TextFieldClearButton_Previews: PreviewProvider {
   static var previews: some View {

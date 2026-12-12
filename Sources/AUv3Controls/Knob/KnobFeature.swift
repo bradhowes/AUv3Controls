@@ -28,7 +28,6 @@ public struct KnobFeature {
     public let displayName: String
     public var track: TrackFeature.State
     public var title: TitleFeature.State
-    public var scrollToDestination: UInt64?
 
     @ObservationStateIgnored
     public let normValueTransform: NormValueTransform
@@ -116,7 +115,6 @@ public struct KnobFeature {
   public enum Action: Equatable, Sendable {
     // case binding(BindingAction<State>)
     case editorDismissed(String?)
-    case performScrollTo(UInt64?)
     case setValue(Double)
     case setValueSilently(Double)
     case startValueObservation(debounceMilliseconds: Int)
@@ -147,7 +145,6 @@ public struct KnobFeature {
       switch action {
       // case .binding: return .none
       case .editorDismissed(let value): return editorDismissed(&state, value: value)
-      case .performScrollTo(let id): return scrollTo(&state, id: id)
       case .setValue(let value): return setValue(&state, value: value, silently: false)
       case .setValueSilently(let value): return setValue(&state, value: value, silently: true)
       case .startValueObservation(let debounce): return startValueObservation(&state, debounceMilliseconds: debounce)
@@ -172,11 +169,7 @@ private extension KnobFeature {
    - parameter value the new value from the editor
    */
   func editorDismissed(_ state: inout State, value: String?) -> Effect<Action> {
-    print("KnobFeature.editorDismissed \(value ?? "nil")")
-
-    state.scrollToDestination = nil
     state.valueEditorInfo = nil
-
     if let value,
        let editorValue = state.formatter.parse(value) {
       let newValue = state.normValueTransform.normToValue(state.normValueTransform.valueToNorm(editorValue))
@@ -215,11 +208,6 @@ private extension KnobFeature {
 
     let value = state.normValueTransform.normToValue(state.track.norm)
     return .merge(effect, trackValueChanged(state: state, value: value, cause: action.cause))
-  }
-
-  func scrollTo(_ state: inout State, id: UInt64?) -> Effect<Action> {
-    state.scrollToDestination = id
-    return .none
   }
 
   func setValue(_ state: inout State, value: Double, silently: Bool) -> Effect<Action> {
@@ -310,7 +298,6 @@ public struct KnobView: View {
   @Environment(\.isEnabled) var enabled
   @Environment(\.auv3ControlsTheme) var theme
   @Environment(\.auv3ControlsGroupName) var groupName
-  @Environment(\.scrollViewProxy) var proxy: ScrollViewProxy?
 
   public init(store: StoreOf<KnobFeature>) {
     print("-- KnobView.init \(store.displayName)")
@@ -323,17 +310,7 @@ public struct KnobView: View {
       TitleView(store: store.scope(state: \.title, action: \.title))
     }
     .task(id: theme.knob.valueChangeDebounce) {
-      print("-- KnobView.task.valueChangeDebounce \(store.displayName)")
       await store.send(.startValueObservation(debounceMilliseconds: theme.knob.valueChangeDebounce)).finish()
-    }
-    .onChange(of: store.scrollToDestination) { _, newValue in
-      guard let newValue, let proxy = proxy else { return }
-      withAnimation {
-        proxy.scrollTo(newValue)
-      }
-    }
-    .onAppear {
-      print("-- KnobView.onAppear \(store.displayName)")
     }
     .knobValueEditor(
       theme: theme,

@@ -10,15 +10,6 @@ public struct NumericValueEditing: ViewModifier {
   private let store: StoreOf<KnobFeature>
   @Binding private var value: String
   @Binding private var error: String
-#if os(iOS)
-  private var keyboardType: UIKeyboardType {
-    switch (store.valueEditorInfo?.decimalAllowed ?? .none, store.valueEditorInfo?.signAllowed ?? .none) {
-    case (.none, .none): .numberPad
-    case (.allowed, .none): .decimalPad
-    default: .numbersAndPunctuation
-    }
-  }
-#endif
 
   public init(store: StoreOf<KnobFeature>, value: Binding<String>, error: Binding<String>) {
     self.store = store
@@ -29,20 +20,35 @@ public struct NumericValueEditing: ViewModifier {
   public func body(content: Content) -> some View {
     content
 #if os(iOS)
-      .keyboardType(keyboardType)
+      .keyboardType(.numbersAndPunctuation)
 #endif
       .onChange(of: value) { oldValue, newValue in
-        guard let valueEditorInfo = store.valueEditorInfo else { return }
-        if !valueEditorInfo.changeIsValid(newValue) {
-          value = oldValue
-        } else {
-          error = switch valueEditorInfo.validated(newValue) {
-          case .none: ""
-          case .tooSmall: "Too small"
-          case .tooLarge: "Too large"
-          }
-        }
+        value = Self.validate(
+          valueEditorInfo: store.valueEditorInfo,
+          oldValue: oldValue,
+          newValue: newValue,
+          error: &error
+        )
       }
+  }
+
+  static func validate(
+    valueEditorInfo: ValueEditorInfo?,
+    oldValue: String,
+    newValue: String,
+    error: inout String
+  ) -> String {
+    guard let valueEditorInfo else { return newValue }
+    if !valueEditorInfo.changeIsValid(newValue) {
+      return oldValue
+    } else {
+      error = switch valueEditorInfo.validated(newValue) {
+      case .none: ""
+      case .tooSmall: "Too small"
+      case .tooLarge: "Too large"
+      }
+    }
+    return newValue
   }
 }
 
