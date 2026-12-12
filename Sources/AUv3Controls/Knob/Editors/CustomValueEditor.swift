@@ -11,7 +11,7 @@ struct CustomValueEditor: ViewModifier {
   private let theme: Theme
   private let title: String
   private let store: StoreOf<KnobFeature>
-  @Binding private var editedValue: String
+  @State private var text: String = ""
 
   private var alertConfig: CustomAlertConfiguration {
     var config: CustomAlertConfiguration
@@ -28,48 +28,32 @@ struct CustomValueEditor: ViewModifier {
     theme: Theme,
     title: String,
     store: StoreOf<KnobFeature>,
-    editedValue: Binding<String>
   ) {
     self.theme = theme
     self.title = title
     self.store = store
-    self._editedValue = editedValue
   }
-
   func body(content: Content) -> some View {
     content
+    // Always create the alert and the content for it -- don't use conditional logic below.
       .customAlert(
         {
           Text(title)
             .font(.headline)
             .foregroundStyle(theme.colors.text)
         }(),
-        isPresented: Binding(
-          get: { store.valueEditorInfo != nil },
-          set: { _ in }
-        ),
+        isPresented: Binding(get: { store.valueEditorInfo != nil }, set: { _ in }),
         content: {
-          // NOTE: this can be called multiple times
-          if let valueEditorInfo = store.valueEditorInfo {
-            let _ = print("customAlert - \(String(describing: store.valueEditorInfo))")
-            EditorContent(
-              text: $editedValue,
-              valueEditorInfo: valueEditorInfo,
-              theme: theme,
-              dismissAction: { accepted in
-                if accepted {
-                  store.send(.editorDismissed(editedValue))
-                } else {
-                  store.send(.editorDismissed(nil))
-                }
-              }
-            )
-          }
+          EditorContent(
+            theme: theme,
+            store: store,
+            text: $text
+          )
         },
         actions: {
           MultiButton {
             Button {
-              store.send(.editorDismissed(editedValue))
+              store.send(.editorDismissed(text))
             } label: {
               Text("OK")
                 .fontWeight(.bold)
@@ -83,12 +67,13 @@ struct CustomValueEditor: ViewModifier {
           }
         }
       )
-    .configureCustomAlert(alertConfig)
-  }
-
-  private func dismiss(accepted: Bool) {
-    // Communicate the change to the knob -- the knob is responsible for setting the shared value to nil.
-    // $valueEditorInfo.withLock { $0?.action = .dismissed(accepted ? editBuffer.text : nil) }
+      .configureCustomAlert(alertConfig)
+      .onChange(of: store.valueEditorInfo) { _, newValue in
+        if let newValue {
+          print("-- CustomValueEditor.onChange \(newValue)")
+          text = newValue.value
+        }
+      }
   }
 }
 
@@ -107,56 +92,60 @@ final class EditBuffer {
 
  The alert is hosted in its own window, so changes to state held by `CustomValueEditor` are not guaranteed to cause
  this view to update (this is the case when running inside an AUv3 extension). The text being edited is therefore held
- here, set to the current value when the view appears, and copied to `editBuffer` as it changes.
  */
 struct EditorContent: View {
-  private let valueEditorInfo: ValueEditorInfo
   private let theme: Theme
-  private let dismissAction: ((Bool) -> Void)?
+  private let store: StoreOf<KnobFeature>
   @Binding private var text: String
-  @FocusState private var isFocused
-  @State private var error: String
+  @State private var error: String = ""
+  @State private var selection: TextSelection? = nil
+  @State private var hasSelectedInitialValue: Bool = false
+  @FocusState private var isFocused: Bool
+  private var minimumValue: String { store.valueEditorInfo?.formattedMinimumValue ?? "" }
+  private var maximumValue: String { store.valueEditorInfo?.formattedMaximumValue ?? "" }
 
   init(
-    text: Binding<String>,
-    valueEditorInfo: ValueEditorInfo,
     theme: Theme,
-    dismissAction: ((Bool) -> Void)?
+    store: StoreOf<KnobFeature>,
+    text: Binding<String>
   ) {
-    self._text = text
-    self.valueEditorInfo = valueEditorInfo
     self.theme = theme
-    self.dismissAction = dismissAction
-    self.error = ""
+    self.store = store
+    self._text = text
   }
 
   var body: some View {
     HStack {
-      Text("Min: \(valueEditorInfo.formattedMinimumValue)")
+      Text("Min: \(minimumValue)")
       Spacer()
       Text(error)
         .foregroundStyle(Color.red)
         .fontWeight(.bold)
       Spacer()
-      Text("Max: \(valueEditorInfo.formattedMaximumValue)")
+      Text("Max: \(maximumValue)")
     }
     .font(.callout)
-    TextField("New Value", text: $text)
+    TextField("New Value", text: $text, selection: $selection)
       .clearButton(text: $text, offset: 8)
       .focused($isFocused)
-      .numericValueEditing(value: $text, error: $error, valueEditorInfo: valueEditorInfo)
-      // .font(.body)
+      .numericValueEditing(store: store, value: $text, error: $error)
+      .font(.body)
       .foregroundColor(theme.colors.text)
       .padding(4)
       .background {
         RoundedRectangle(cornerRadius: 8)
           .fill(Color(uiColor: .systemBackground))
       }
-      .onSubmit { dismissAction?(true) }
+      .onSubmit {
+        store.send(.editorDismissed(text))
+      }
       .onAppear {
-        // text = valueEditorInfo.value
         isFocused = true
-        text = valueEditorInfo.value
+      }
+      .onChange(of: isFocused) { _, focused in
+        guard focused, !hasSelectedInitialValue else { return }
+        hasSelectedInitialValue = true
+        selection = TextSelection(range: text.startIndex..<text.endIndex)
       }
   }
 }

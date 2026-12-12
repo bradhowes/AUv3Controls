@@ -10,13 +10,13 @@ extension View {
     theme: Theme,
     title: String,
     store: StoreOf<KnobFeature>,
-    editedValue: Binding<String>
   ) -> some View {
+    let _ = print("-- knobValueEditor - \(title)")
 #if os(macOS)
-    modifier(NativeValueEditor(theme: theme, title: title, store: store, editedValue: editedValue))
+    modifier(NativeValueEditor(theme: theme, title: title, store: store))
 #endif
 #if os(iOS)
-    modifier(CustomValueEditor(theme: theme, title: title, store: store, editedValue: editedValue))
+    modifier(CustomValueEditor(theme: theme, title: title, store: store))
 #endif
   }
 }

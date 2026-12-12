@@ -1,3 +1,4 @@
+import ComposableArchitecture
 import Sharing
 import SwiftUI
 
@@ -6,27 +7,23 @@ import SwiftUI
  the old value is restored. Also picks a reasonable keyboard type to apply.
  */
 public struct NumericValueEditing: ViewModifier {
-
+  private let store: StoreOf<KnobFeature>
   @Binding private var value: String
   @Binding private var error: String
-
-  private let valueEditorInfo: ValueEditorInfo
 #if os(iOS)
-  private let keyboardType: UIKeyboardType
-#endif
-
-  public init(value: Binding<String>, error: Binding<String>, valueEditorInfo: ValueEditorInfo) {
-    self._value = value
-    self._error = error
-    self.valueEditorInfo = valueEditorInfo
-
-#if os(iOS)
-    self.keyboardType = switch (valueEditorInfo.decimalAllowed, valueEditorInfo.signAllowed) {
+  private var keyboardType: UIKeyboardType {
+    switch (store.valueEditorInfo?.decimalAllowed ?? .none, store.valueEditorInfo?.signAllowed ?? .none) {
     case (.none, .none): .numberPad
     case (.allowed, .none): .decimalPad
     default: .numbersAndPunctuation
     }
+  }
 #endif
+
+  public init(store: StoreOf<KnobFeature>, value: Binding<String>, error: Binding<String>) {
+    self.store = store
+    self._value = value
+    self._error = error
   }
 
   public func body(content: Content) -> some View {
@@ -35,6 +32,7 @@ public struct NumericValueEditing: ViewModifier {
       .keyboardType(keyboardType)
 #endif
       .onChange(of: value) { oldValue, newValue in
+        guard let valueEditorInfo = store.valueEditorInfo else { return }
         if !valueEditorInfo.changeIsValid(newValue) {
           value = oldValue
         } else {
@@ -50,10 +48,10 @@ public struct NumericValueEditing: ViewModifier {
 
 extension View {
   public func numericValueEditing(
+    store: StoreOf<KnobFeature>,
     value: Binding<String>,
-    error: Binding<String>,
-    valueEditorInfo: ValueEditorInfo
+    error: Binding<String>
   ) -> some View {
-    modifier(NumericValueEditing(value: value, error: error, valueEditorInfo: valueEditorInfo))
+    modifier(NumericValueEditing(store: store, value: value, error: error))
   }
 }

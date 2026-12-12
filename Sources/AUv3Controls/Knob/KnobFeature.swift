@@ -311,9 +311,9 @@ public struct KnobView: View {
   @Environment(\.auv3ControlsTheme) var theme
   @Environment(\.auv3ControlsGroupName) var groupName
   @Environment(\.scrollViewProxy) var proxy: ScrollViewProxy?
-  @State private var editedValue: String = ""
 
   public init(store: StoreOf<KnobFeature>) {
+    print("-- KnobView.init \(store.displayName)")
     self.store = store
   }
 
@@ -323,6 +323,7 @@ public struct KnobView: View {
       TitleView(store: store.scope(state: \.title, action: \.title))
     }
     .task(id: theme.knob.valueChangeDebounce) {
+      print("-- KnobView.task.valueChangeDebounce \(store.displayName)")
       await store.send(.startValueObservation(debounceMilliseconds: theme.knob.valueChangeDebounce)).finish()
     }
     .onChange(of: store.scrollToDestination) { _, newValue in
@@ -331,13 +332,15 @@ public struct KnobView: View {
         proxy.scrollTo(newValue)
       }
     }
-    .id(store.id)
+    .onAppear {
+      print("-- KnobView.onAppear \(store.displayName)")
+    }
     .knobValueEditor(
       theme: theme,
       title: groupName.isEmpty ? store.displayName : "\(groupName) \(store.displayName)",
-      store: store,
-      editedValue: $editedValue
+      store: store
     )
+    // .id(store.id)
   }
 }
 

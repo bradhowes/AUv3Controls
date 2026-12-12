@@ -61,7 +61,9 @@ struct EditorContent: View {
 
   @Binding private var text: String
   @FocusState private var isFocused
-  @State private var error: String
+  @State private var error: String = ""
+  @State private var selection: TextSelection?
+  @State private var hasSelectedInitialValue = false
 
   init(
     title: String,
@@ -75,17 +77,18 @@ struct EditorContent: View {
     self.valueEditorInfo = valueEditorInfo
     self.theme = theme
     self.dismissAction = dismissAction
-    self.error = ""
   }
 
   var body: some View {
     VStack(spacing: 16) {
       Text(title)
         .foregroundStyle(theme.colors.text)
-      TextField("New Value", text: $text)
+      TextField("New Value", text: $text, selection: $selection)
         .focused($isFocused)
         .numericValueEditing(value: $text, error: $error, valueEditorInfo: valueEditorInfo)
         .font(.body)
+        .foregroundStyle(theme.colors.text)
+        .padding(4)
         .onSubmit { dismissAction?(true) }
         // The focused field editor consumes the first Escape press, so handle it here to dismiss immediately.
         .onKeyPress(.escape) {
@@ -119,8 +122,13 @@ struct EditorContent: View {
       }
     }
     .onAppear {
-      isFocused = true
       text = valueEditorInfo.value
+      isFocused = true
+    }
+    .onChange(of: isFocused) { _, focused in
+      guard focused, !hasSelectedInitialValue else { return }
+      hasSelectedInitialValue = true
+      selection = TextSelection(range: text.startIndex..<text.endIndex)
     }
   }
 }
