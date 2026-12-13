@@ -158,10 +158,14 @@ struct ModEnvelopeView: View {
 
 public struct EnvelopeViews: View {
   private let synth = MockSynth()
-  public init() {}
+  private let disableAnimations: Bool
+
+  public init(disableAnimations: Bool = false) {
+    self.disableAnimations = disableAnimations
+  }
 
   private func theme(title: String) -> Theme {
-    var theme = Theme()
+    var theme = Theme(disableAnimations: disableAnimations)
     theme.knob.trackStrokeStyle = StrokeStyle(lineWidth: 5, lineCap: .round)
     theme.knob.valueStrokeStyle = StrokeStyle(lineWidth: 3, lineCap: .round)
 

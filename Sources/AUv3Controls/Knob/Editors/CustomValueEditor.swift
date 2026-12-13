@@ -21,6 +21,10 @@ struct CustomValueEditor: ViewModifier {
       config = .classic
     }
     config = config.alert { $0.titleColor(.gray) }
+    if theme.disableAnimations {
+      config = config.animateTransition(false)
+      config = config.transition(.identity)
+    }
     return config
   }
 

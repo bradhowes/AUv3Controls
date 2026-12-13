@@ -6,6 +6,7 @@ import SwiftUI
 
 public struct DualityView: View {
   private let synth = MockSynth()
+  private let disableAnimations: Bool
 
   @State private var retrigger: StoreOf<ToggleFeature>
   @State private var monophonic: StoreOf<ToggleFeature>
@@ -17,7 +18,8 @@ public struct DualityView: View {
   @State private var frequencySlider: Double = 0.0
   @State private var panSlider: Double = 0.0
 
-  public init() {
+  public init(disableAnimations: Bool = false) {
+    self.disableAnimations = disableAnimations
     retrigger = .init(initialState: ToggleFeature.State(parameter: synth.retrigger)) { ToggleFeature() }
     monophonic = .init(initialState: ToggleFeature.State(parameter: synth.monophonic)) { ToggleFeature() }
     frequency = .init(initialState: KnobFeature.State(parameter: synth.frequency)) { KnobFeature() }
@@ -84,7 +86,7 @@ public struct DualityView: View {
       }
       .navigationTitle(Text("Duality"))
     }
-    .auv3ControlsTheme(Theme())
+    .auv3ControlsTheme(Theme(disableAnimations: disableAnimations))
   }
 }
 

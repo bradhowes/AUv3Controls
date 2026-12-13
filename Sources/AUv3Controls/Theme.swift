@@ -17,6 +17,8 @@ public struct Theme: Sendable, Equatable {
   public let bundle: Bundle?
   /// The prefix to use when building names for the color assets.
   public let prefix: String
+  /// Disable animations (testing only)
+  public var disableAnimations: Bool = false
   /// The colors to use for the controls and the value editor
   public var colors: Colors
   /// The fonts to use for the text components of the controls
@@ -35,16 +37,19 @@ public struct Theme: Sendable, Equatable {
    - parameter fonts: the fonts to use for the text components of the controls
    - parameter knob: the attributes of knob controls
    - parameter toggle: the attributes of toggle controls
+   - parameter disableAnimations: true to disable animations (testing only)
    */
   public init(
     prefix: String = "",
     bundle: Bundle? = nil,
     fonts: Fonts = .init(),
     knob: Knob = .init(),
-    toggle: Toggle = .init()
+    toggle: Toggle = .init(),
+    disableAnimations: Bool = false
   ) {
     self.bundle = bundle
     self.prefix = prefix
+    self.disableAnimations = disableAnimations
     self.fonts = fonts
     self.knob = knob
     self.toggle = toggle

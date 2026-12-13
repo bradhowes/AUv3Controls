@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 60;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -13,12 +13,10 @@
 		BD2F12BE2B0175C400E5D0CE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BD2F12BD2B0175C400E5D0CE /* Assets.xcassets */; };
 		BD2F12C22B0175C400E5D0CE /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BD2F12C12B0175C400E5D0CE /* Preview Assets.xcassets */; };
 		BD2F12CC2B0175C400E5D0CE /* AUv3Controls_DemoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD2F12CB2B0175C400E5D0CE /* AUv3Controls_DemoTests.swift */; };
-		BD2F12D62B0175C400E5D0CE /* AUv3Controls_DemoUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD2F12D52B0175C400E5D0CE /* AUv3Controls_DemoUITests.swift */; };
-		BD2F12D82B0175C400E5D0CE /* AUv3Controls_DemoUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD2F12D72B0175C400E5D0CE /* AUv3Controls_DemoUITestsLaunchTests.swift */; };
 		BD2F12E62B0175ED00E5D0CE /* AUv3Controls in Frameworks */ = {isa = PBXBuildFile; productRef = BD2F12E52B0175ED00E5D0CE /* AUv3Controls */; };
 		BD2F12E92B0176F800E5D0CE /* AUv3Controls in Frameworks */ = {isa = PBXBuildFile; productRef = BD2F12E82B0176F800E5D0CE /* AUv3Controls */; };
 		BD7A93512CFA03C300B848BB /* AUv3Controls in Frameworks */ = {isa = PBXBuildFile; productRef = BD7A93502CFA03C300B848BB /* AUv3Controls */; };
-		BDEB90542E19C37000BF16B5 /* SwiftUIIntrospect in Frameworks */ = {isa = PBXBuildFile; productRef = BDEB90532E19C37000BF16B5 /* SwiftUIIntrospect */; };
+		BD82FB6E30CE120000D1BA39 /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = BD82FB6D30CE120000D1BA39 /* SnapshotTesting */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -29,7 +27,7 @@
 			remoteGlobalIDString = BD2F12B52B0175C300E5D0CE;
 			remoteInfo = "AUv3Controls Demo";
 		};
-		BD2F12D22B0175C400E5D0CE /* PBXContainerItemProxy */ = {
+		BD82FB6830CE0F8E00D1BA39 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = BD2F12AE2B0175C300E5D0CE /* Project object */;
 			proxyType = 1;
@@ -46,10 +44,12 @@
 		BD2F12C12B0175C400E5D0CE /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		BD2F12C72B0175C400E5D0CE /* AUv3Controls DemoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "AUv3Controls DemoTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BD2F12CB2B0175C400E5D0CE /* AUv3Controls_DemoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AUv3Controls_DemoTests.swift; sourceTree = "<group>"; };
-		BD2F12D12B0175C400E5D0CE /* AUv3Controls DemoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "AUv3Controls DemoUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		BD2F12D52B0175C400E5D0CE /* AUv3Controls_DemoUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AUv3Controls_DemoUITests.swift; sourceTree = "<group>"; };
-		BD2F12D72B0175C400E5D0CE /* AUv3Controls_DemoUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AUv3Controls_DemoUITestsLaunchTests.swift; sourceTree = "<group>"; };
+		BD82FB6430CE0F8E00D1BA39 /* AUv3Controls DemoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "AUv3Controls DemoUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		BD82FB6530CE0F8E00D1BA39 /* AUv3Controls DemoUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "AUv3Controls DemoUITests"; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		BD2F12B32B0175C300E5D0CE /* Frameworks */ = {
@@ -59,7 +59,6 @@
 				BD2F12E62B0175ED00E5D0CE /* AUv3Controls in Frameworks */,
 				BD7A93512CFA03C300B848BB /* AUv3Controls in Frameworks */,
 				BD2F12E92B0176F800E5D0CE /* AUv3Controls in Frameworks */,
-				BDEB90542E19C37000BF16B5 /* SwiftUIIntrospect in Frameworks */,
 				BD03E6132DB4D3E000778C39 /* AUv3Controls in Frameworks */,
 				BD03E6162DB4D4B400778C39 /* AUv3Controls in Frameworks */,
 			);
@@ -72,10 +71,11 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		BD2F12CE2B0175C400E5D0CE /* Frameworks */ = {
+		BD82FB6130CE0F8E00D1BA39 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD82FB6E30CE120000D1BA39 /* SnapshotTesting in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -87,7 +87,8 @@
 			children = (
 				BD2F12B82B0175C300E5D0CE /* AUv3Controls Demo */,
 				BD2F12CA2B0175C400E5D0CE /* AUv3Controls DemoTests */,
-				BD2F12D42B0175C400E5D0CE /* AUv3Controls DemoUITests */,
+				BD82FB6530CE0F8E00D1BA39 /* AUv3Controls DemoUITests */,
+				BD82FB5C30CE0B3900D1BA39 /* Frameworks */,
 				BD2F12B72B0175C300E5D0CE /* Products */,
 			);
 			sourceTree = "<group>";
@@ -97,7 +98,7 @@
 			children = (
 				BD2F12B62B0175C300E5D0CE /* AUv3Controls Demo.app */,
 				BD2F12C72B0175C400E5D0CE /* AUv3Controls DemoTests.xctest */,
-				BD2F12D12B0175C400E5D0CE /* AUv3Controls DemoUITests.xctest */,
+				BD82FB6430CE0F8E00D1BA39 /* AUv3Controls DemoUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -129,13 +130,11 @@
 			path = "AUv3Controls DemoTests";
 			sourceTree = "<group>";
 		};
-		BD2F12D42B0175C400E5D0CE /* AUv3Controls DemoUITests */ = {
+		BD82FB5C30CE0B3900D1BA39 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				BD2F12D52B0175C400E5D0CE /* AUv3Controls_DemoUITests.swift */,
-				BD2F12D72B0175C400E5D0CE /* AUv3Controls_DemoUITestsLaunchTests.swift */,
 			);
-			path = "AUv3Controls DemoUITests";
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -160,7 +159,6 @@
 				BD7A93502CFA03C300B848BB /* AUv3Controls */,
 				BD03E6122DB4D3E000778C39 /* AUv3Controls */,
 				BD03E6152DB4D4B400778C39 /* AUv3Controls */,
-				BDEB90532E19C37000BF16B5 /* SwiftUIIntrospect */,
 			);
 			productName = "AUv3Controls Demo";
 			productReference = BD2F12B62B0175C300E5D0CE /* AUv3Controls Demo.app */;
@@ -184,22 +182,28 @@
 			productReference = BD2F12C72B0175C400E5D0CE /* AUv3Controls DemoTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		BD2F12D02B0175C400E5D0CE /* AUv3Controls DemoUITests */ = {
+		BD82FB6330CE0F8E00D1BA39 /* AUv3Controls DemoUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = BD2F12E12B0175C400E5D0CE /* Build configuration list for PBXNativeTarget "AUv3Controls DemoUITests" */;
+			buildConfigurationList = BD82FB6A30CE0F8E00D1BA39 /* Build configuration list for PBXNativeTarget "AUv3Controls DemoUITests" */;
 			buildPhases = (
-				BD2F12CD2B0175C400E5D0CE /* Sources */,
-				BD2F12CE2B0175C400E5D0CE /* Frameworks */,
-				BD2F12CF2B0175C400E5D0CE /* Resources */,
+				BD82FB6030CE0F8E00D1BA39 /* Sources */,
+				BD82FB6130CE0F8E00D1BA39 /* Frameworks */,
+				BD82FB6230CE0F8E00D1BA39 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				BD2F12D32B0175C400E5D0CE /* PBXTargetDependency */,
+				BD82FB6930CE0F8E00D1BA39 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BD82FB6530CE0F8E00D1BA39 /* AUv3Controls DemoUITests */,
 			);
 			name = "AUv3Controls DemoUITests";
+			packageProductDependencies = (
+				BD82FB6D30CE120000D1BA39 /* SnapshotTesting */,
+			);
 			productName = "AUv3Controls DemoUITests";
-			productReference = BD2F12D12B0175C400E5D0CE /* AUv3Controls DemoUITests.xctest */;
+			productReference = BD82FB6430CE0F8E00D1BA39 /* AUv3Controls DemoUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
@@ -209,7 +213,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1500;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2620;
 				TargetAttributes = {
 					BD2F12B52B0175C300E5D0CE = {
@@ -219,8 +223,8 @@
 						CreatedOnToolsVersion = 15.0.1;
 						TestTargetID = BD2F12B52B0175C300E5D0CE;
 					};
-					BD2F12D02B0175C400E5D0CE = {
-						CreatedOnToolsVersion = 15.0.1;
+					BD82FB6330CE0F8E00D1BA39 = {
+						CreatedOnToolsVersion = 27.2;
 						TestTargetID = BD2F12B52B0175C300E5D0CE;
 					};
 				};
@@ -236,7 +240,7 @@
 			mainGroup = BD2F12AD2B0175C300E5D0CE;
 			packageReferences = (
 				BD03E6142DB4D4B400778C39 /* XCLocalSwiftPackageReference "../../AUv3Controls" */,
-				BDEB90522E19C37000BF16B5 /* XCRemoteSwiftPackageReference "swiftui-introspect" */,
+				BD82FB5B30CE0B0C00D1BA39 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */,
 			);
 			productRefGroup = BD2F12B72B0175C300E5D0CE /* Products */;
 			projectDirPath = "";
@@ -244,7 +248,7 @@
 			targets = (
 				BD2F12B52B0175C300E5D0CE /* AUv3Controls Demo */,
 				BD2F12C62B0175C400E5D0CE /* AUv3Controls DemoTests */,
-				BD2F12D02B0175C400E5D0CE /* AUv3Controls DemoUITests */,
+				BD82FB6330CE0F8E00D1BA39 /* AUv3Controls DemoUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -266,7 +270,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		BD2F12CF2B0175C400E5D0CE /* Resources */ = {
+		BD82FB6230CE0F8E00D1BA39 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -292,12 +296,10 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		BD2F12CD2B0175C400E5D0CE /* Sources */ = {
+		BD82FB6030CE0F8E00D1BA39 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				BD2F12D82B0175C400E5D0CE /* AUv3Controls_DemoUITestsLaunchTests.swift in Sources */,
-				BD2F12D62B0175C400E5D0CE /* AUv3Controls_DemoUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -309,10 +311,10 @@
 			target = BD2F12B52B0175C300E5D0CE /* AUv3Controls Demo */;
 			targetProxy = BD2F12C82B0175C400E5D0CE /* PBXContainerItemProxy */;
 		};
-		BD2F12D32B0175C400E5D0CE /* PBXTargetDependency */ = {
+		BD82FB6930CE0F8E00D1BA39 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = BD2F12B52B0175C300E5D0CE /* AUv3Controls Demo */;
-			targetProxy = BD2F12D22B0175C400E5D0CE /* PBXContainerItemProxy */;
+			targetProxy = BD82FB6830CE0F8E00D1BA39 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -569,45 +571,64 @@
 			};
 			name = Release;
 		};
-		BD2F12E22B0175C400E5D0CE /* Debug */ = {
+		BD82FB6B30CE0F8E00D1BA39 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = UP6SS5ES7E;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
-				MACOSX_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.braysoftware.AUv3Controls-DemoUITests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+				TESTING_FRAMEWORK_MODULE_ALIAS_FLAGS = "";
 				TEST_TARGET_NAME = "AUv3Controls Demo";
 			};
 			name = Debug;
 		};
-		BD2F12E32B0175C400E5D0CE /* Release */ = {
+		BD82FB6C30CE0F8E00D1BA39 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = UP6SS5ES7E;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
-				MACOSX_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.braysoftware.AUv3Controls-DemoUITests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+				TESTING_FRAMEWORK_MODULE_ALIAS_FLAGS = "";
 				TEST_TARGET_NAME = "AUv3Controls Demo";
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
@@ -641,11 +662,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		BD2F12E12B0175C400E5D0CE /* Build configuration list for PBXNativeTarget "AUv3Controls DemoUITests" */ = {
+		BD82FB6A30CE0F8E00D1BA39 /* Build configuration list for PBXNativeTarget "AUv3Controls DemoUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				BD2F12E22B0175C400E5D0CE /* Debug */,
-				BD2F12E32B0175C400E5D0CE /* Release */,
+				BD82FB6B30CE0F8E00D1BA39 /* Debug */,
+				BD82FB6C30CE0F8E00D1BA39 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -660,12 +681,12 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		BDEB90522E19C37000BF16B5 /* XCRemoteSwiftPackageReference "swiftui-introspect" */ = {
+		BD82FB5B30CE0B0C00D1BA39 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/siteline/swiftui-introspect";
+			repositoryURL = "https://github.com/pointfreeco/swift-snapshot-testing";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.3.0;
+				minimumVersion = 1.19.7;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -691,10 +712,10 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = AUv3Controls;
 		};
-		BDEB90532E19C37000BF16B5 /* SwiftUIIntrospect */ = {
+		BD82FB6D30CE120000D1BA39 /* SnapshotTesting */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = BDEB90522E19C37000BF16B5 /* XCRemoteSwiftPackageReference "swiftui-introspect" */;
-			productName = SwiftUIIntrospect;
+			package = BD82FB5B30CE0B0C00D1BA39 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;
+			productName = SnapshotTesting;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
