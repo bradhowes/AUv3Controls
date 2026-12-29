@@ -58,7 +58,7 @@ struct TitleFeatureTests {
   @MainActor
   @Test func valueChanged() async {
     let ctx = Context()
-    await ctx.test.send(.valueChanged(12.34)) { state in
+    await ctx.test.send(.valueChanged(12.34, false)) { state in
       state.value = 12.34
       state.formattedValue = "12.34"
     }
@@ -73,14 +73,14 @@ struct TitleFeatureTests {
   @MainActor
   @Test func valueChangedMultipleTimes() async {
     let ctx = Context()
-    await ctx.test.send(.valueChanged(12.34)) { state in
+    await ctx.test.send(.valueChanged(12.34, false)) { state in
       state.value = 12.34
       state.formattedValue = "12.34"
     }
 
     await ctx.clock.advance(by: .milliseconds(ctx.theme.knob.showValueDuration / 2))
 
-    await ctx.test.send(.valueChanged(56.78)) { state in
+    await ctx.test.send(.valueChanged(56.78, false)) { state in
       state.value = 56.78
       state.formattedValue = "56.78"
     }
@@ -95,7 +95,7 @@ struct TitleFeatureTests {
   @MainActor
   @Test func stoppedShowingValue() async {
     let ctx = Context()
-    await ctx.test.send(.valueChanged(12.34)) { state in
+    await ctx.test.send(.valueChanged(12.34, false)) { state in
       state.value = 12.34
       state.formattedValue = "12.34"
     }
@@ -110,7 +110,7 @@ struct TitleFeatureTests {
   @Test func tapped() async {
 
     let ctx = Context()
-    await ctx.test.send(.valueChanged(12.34)) { state in
+    await ctx.test.send(.valueChanged(12.34, false)) { state in
       state.value = 12.34
       state.formattedValue = "12.34"
     }
@@ -161,7 +161,7 @@ struct TitleFeatureTests {
 
     let view = MyView(store: ctx.live)
 
-    await view.store.send(TitleFeature.Action.valueChanged(12.34)).finish()
+    await view.store.send(TitleFeature.Action.valueChanged(12.34, false)).finish()
 
     withSnapshotTesting(record: .failed) {
       assertSnapshot(matching: view)

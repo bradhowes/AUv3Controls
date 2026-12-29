@@ -3,6 +3,7 @@
 import AsyncAlgorithms
 import AVFoundation
 import ComposableArchitecture
+import OSLog
 import Sharing
 import SwiftUI
 
@@ -111,21 +112,25 @@ public struct KnobFeature {
     }
   }
 
-  // public enum Action: BindableAction, Equatable, Sendable {
-  public enum Action: Equatable, Sendable {
-    // case binding(BindingAction<State>)
+  public enum Action: Equatable {
     /// VoiceOver adjustable action -- move the knob value up (`true`) or down (`false`) by ``accessibilityNormStep``.
     case accessibilityAdjust(increment: Bool)
     /// VoiceOver custom action -- show the value editor so a new value can be entered.
     case accessibilityEditValue
+    case delegate(Delegate)
     case editorDismissed(String?)
+    case parameterValueChanged(Double)
     case setValue(Double)
     case setValueSilently(Double)
     case startValueObservation(debounceMilliseconds: Int)
     case stopValueObservation
     case title(TitleFeature.Action)
     case track(TrackFeature.Action)
-    case valueChanged(Double)
+
+    @CasePathable
+    public enum Delegate: Sendable {
+      case valueChanged
+    }
   }
 
   /// The amount in normalized space (0.0-1.0) that a single VoiceOver increment/decrement changes the knob.
@@ -143,24 +148,23 @@ public struct KnobFeature {
   }
 
   public var body: some Reducer<State, Action> {
-    // BindingReducer()
-
     Scope(state: \.track, action: \.track) { TrackFeature() }
     Scope(state: \.title, action: \.title) { TitleFeature() }
 
     Reduce { state, action in
-      switch action {
-      // case .binding: return .none
-      case .accessibilityAdjust(let increment): return accessibilityAdjust(&state, increment: increment)
-      case .accessibilityEditValue: return showEditor(&state)
-      case .editorDismissed(let value): return editorDismissed(&state, value: value)
-      case .setValue(let value): return setValue(&state, value: value, silently: false)
-      case .setValueSilently(let value): return setValue(&state, value: value, silently: true)
-      case .startValueObservation(let debounce): return startValueObservation(&state, debounceMilliseconds: debounce)
-      case .stopValueObservation: return stopValueObservation(&state)
-      case .title(let action): return processTitleAction(&state, action: action)
-      case .track(let action): return processTrackAction(&state, action: action)
-      case .valueChanged(let value): return parameterValueChanged(&state, value: value)
+      log.action("KnobFeature", action)
+      return switch action {
+      case .accessibilityAdjust(let increment): accessibilityAdjust(&state, increment: increment)
+      case .accessibilityEditValue: showEditor(&state)
+      case .delegate: .none
+      case .editorDismissed(let value): editorDismissed(&state, value: value)
+      case .parameterValueChanged(let value): parameterValueChanged(&state, value: value)
+      case .setValue(let value): setValue(&state, value: value, silently: false)
+      case .setValueSilently(let value): setValue(&state, value: value, silently: true)
+      case .startValueObservation(let debounce): startValueObservation(&state, debounceMilliseconds: debounce)
+      case .stopValueObservation: stopValueObservation(&state)
+      case .title(let action): processTitleAction(&state, action: action)
+      case .track(let action): processTrackAction(&state, action: action)
       }
     }
   }
@@ -183,8 +187,9 @@ private extension KnobFeature {
     state.track.norm = norm
     let value = state.normValueTransform.normToValue(norm)
     return .merge(
+      .send(.delegate(.valueChanged)),
       trackValueChanged(state: state, value: value, cause: .value),
-      .send(.title(.valueChanged(value)))
+      .send(.title(.valueChanged(value, false)))
     )
   }
 
@@ -208,6 +213,14 @@ private extension KnobFeature {
       )
     }
     return .none
+  }
+
+  func parameterValueChanged(_ state: inout State, value: Double) -> Effect<Action> {
+    return .merge(
+      .send(.delegate(.valueChanged)),
+      .send(.title(.valueChanged(value, false))),
+      .send(.track(.valueChanged(value)))
+    )
   }
 
   func processTitleAction(_ state: inout State, action: TitleFeature.Action) -> Effect<Action> {
@@ -236,7 +249,11 @@ private extension KnobFeature {
     }
 
     let value = state.normValueTransform.normToValue(state.track.norm)
-    return .merge(effect, trackValueChanged(state: state, value: value, cause: action.cause))
+    return .merge(
+      effect,
+      .send(.delegate(.valueChanged)),
+      trackValueChanged(state: state, value: value, cause: action.cause)
+    )
   }
 
   func setValue(_ state: inout State, value: Double, silently: Bool) -> Effect<Action> {
@@ -244,7 +261,10 @@ private extension KnobFeature {
        let parameter = state.parameter {
       parameter.setValue(AUValue(value), originator: observerToken, atHostTime: 0, eventType: .value)
     }
-    return silently ? .send(.track(.valueChanged(value))) : parameterValueChanged(&state, value: value)
+    return silently ? .merge(
+      .send(.title(.valueChanged(value, true))),
+      .send(.track(.valueChanged(value)))
+    ) : parameterValueChanged(&state, value: value)
   }
 
   func showEditor(_ state: inout State) -> Effect<Action> {
@@ -263,7 +283,7 @@ private extension KnobFeature {
 
   func showValue(_ state: inout State) -> Effect<Action> {
     let value = state.normValueTransform.normToValue(state.track.norm)
-    return .send(.title(.valueChanged(value)))
+    return .send(.title(.valueChanged(value, false)))
   }
 
   func startValueObservation(_ state: inout State, debounceMilliseconds: Int) -> Effect<Action> {
@@ -287,7 +307,7 @@ private extension KnobFeature {
       if Task.isCancelled { return }
       for await value in stream.debounce(for: .milliseconds(duration)) {
         if Task.isCancelled { break }
-        await send(.valueChanged(Double(value)))
+        await send(.parameterValueChanged(Double(value)))
       }
     }.cancellable(id: valueObservationCancelId, cancelInFlight: true)
   }
@@ -313,14 +333,9 @@ private extension KnobFeature {
     }
     return .none
   }
-
-  func parameterValueChanged(_ state: inout State, value: Double) -> Effect<Action> {
-    return .merge(
-      .send(.title(.valueChanged(value))),
-      .send(.track(.valueChanged(value)))
-    )
-  }
 }
+
+private let log: Logger = .init(category: "KnobFeature")
 
 public struct KnobView: View {
   private var store: StoreOf<KnobFeature>

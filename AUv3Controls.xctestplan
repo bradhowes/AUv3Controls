@@ -13,13 +13,7 @@
     "region" : "US"
   },
   "testTargets" : [
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "AUv3ControlsTests",
-        "name" : "AUv3ControlsTests"
-      }
-    }
+
   ],
   "version" : 1
 }

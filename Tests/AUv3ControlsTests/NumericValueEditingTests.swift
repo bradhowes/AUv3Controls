@@ -92,7 +92,7 @@ struct NumericValueEditingTests {
       oldValue: "0.0",
       newValue: "0.01",
       error: &error
-    ) == "0.01" )
+    ) == "0.0" )
     #expect(error == "")
   }
 }

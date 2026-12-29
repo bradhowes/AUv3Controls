@@ -39,7 +39,7 @@ public struct TitleFeature {
     case configure(Theme)
     case dragActive(Bool)
     case titleTapped
-    case valueChanged(Double)
+    case valueChanged(Double, Bool)
     case valueDisplayTimerFired
   }
 
@@ -49,7 +49,7 @@ public struct TitleFeature {
       case .configure(let theme): configure(&state, theme: theme)
       case .dragActive(let value): dragActive(&state, value: value)
       case .titleTapped: showTitleEffect(state: &state)
-      case .valueChanged(let value): showValueEffect(state: &state, value: value)
+      case let .valueChanged(value, silent): valueChanged(state: &state, value: value, silent: silent)
       case .valueDisplayTimerFired: showTitleEffect(state: &state)
       }
     }
@@ -78,12 +78,6 @@ private extension TitleFeature {
     return .cancel(id: state.showValueCancelId)
   }
 
-  func showValueEffect(state: inout State, value: Double) -> Effect<Action> {
-    state.formattedValue = state.formatter.forDisplay(value)
-    state.value = value
-    return state.dragActive ? .none : startTitleTimerEffect(&state)
-  }
-
   func startTitleTimerEffect(_ state: inout State) -> Effect<Action> {
     @Dependency(\.continuousClock) var clock
     guard state.knobValueBehavior == .showWhenChanging else {
@@ -96,6 +90,12 @@ private extension TitleFeature {
         await send(.valueDisplayTimerFired, animation: .linear)
       }
     }.cancellable(id: state.showValueCancelId, cancelInFlight: true)
+  }
+
+  func valueChanged(state: inout State, value: Double, silent: Bool) -> Effect<Action> {
+    state.value = value
+    state.formattedValue = state.formatter.forDisplay(value)
+    return (state.dragActive || silent) ? .none : startTitleTimerEffect(&state)
   }
 }
 
@@ -268,9 +268,9 @@ struct TitleViewPreview: PreviewProvider {
 
   static var previews: some View {
     VStack(spacing: 24) {
-      Button(action: { self.store.send(.valueChanged(1.24), animation: .linear) }) { Text("Send") }
+      Button(action: { self.store.send(.valueChanged(1.24, false), animation: .linear) }) { Text("Send") }
       TitleView(store: store)
-        .task { store.send(.valueChanged(1.24), animation: .linear) }
+        .task { store.send(.valueChanged(1.24, false), animation: .linear) }
     }
     // .knobValueEditor()
     .auv3ControlsTheme(theme)

@@ -1,0 +1,38 @@
+{
+  "configurations" : [
+    {
+      "id" : "3F01E34A-49C5-4D02-BCB9-59388A308CA0",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "performanceAntipatternCheckerEnabled" : true,
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:AUv3Controls Demo.xcodeproj",
+      "identifier" : "BD2F12B52B0175C300E5D0CE",
+      "name" : "AUv3Controls Demo"
+    }
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:AUv3Controls Demo.xcodeproj",
+        "identifier" : "BD2F12C62B0175C400E5D0CE",
+        "name" : "AUv3Controls DemoTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:AUv3Controls Demo.xcodeproj",
+        "identifier" : "BD82FB6330CE0F8E00D1BA39",
+        "name" : "AUv3Controls DemoUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

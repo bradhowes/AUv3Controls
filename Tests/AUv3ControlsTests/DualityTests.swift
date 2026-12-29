@@ -92,9 +92,9 @@ struct DualityTests {
     ctx.floatParam.setValue(0.5, originator: nil)
     ctx.floatParam.setValue(1.0, originator: nil)
 
-    await ctx.floatStore.receive(.valueChanged(1.0))
-
-    await ctx.floatStore.receive(.title(.valueChanged(1))) {
+    await ctx.floatStore.receive(.parameterValueChanged(1.0))
+    await ctx.floatStore.receive(.delegate(.valueChanged))
+    await ctx.floatStore.receive(.title(.valueChanged(1, false))) {
       $0.title.value = 1.0
       $0.title.formattedValue = "1"
     }
@@ -107,15 +107,17 @@ struct DualityTests {
 
     ctx.floatParam.setValue(12.5, originator: nil)
 
+    await ctx.floatStore.receive(.delegate(.valueChanged))
     await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
 
-    await ctx.floatStore.receive(.valueChanged(12.5))
+    await ctx.floatStore.receive(.parameterValueChanged(12.5))
 
     await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
-    await ctx.floatStore.receive(.title(.valueChanged(12.5))) {
+    await ctx.floatStore.receive(.delegate(.valueChanged))
+    await ctx.floatStore.receive(.title(.valueChanged(12.5, false))) {
       $0.title.value = 12.5
       $0.title.formattedValue = "12.5"
     }
@@ -126,15 +128,17 @@ struct DualityTests {
 
     ctx.floatParam.setValue(100.0, originator: nil)
 
+    await ctx.floatStore.receive(.delegate(.valueChanged))
     await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
 
-    await ctx.floatStore.receive(.valueChanged(100.0))
+    await ctx.floatStore.receive(.parameterValueChanged(100.0))
 
     await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
-    await ctx.floatStore.receive(.title(.valueChanged(100))) {
+    await ctx.floatStore.receive(.delegate(.valueChanged))
+    await ctx.floatStore.receive(.title(.valueChanged(100, false))) {
       $0.title.formattedValue = "100"
       $0.title.value = 100
     }
@@ -143,6 +147,7 @@ struct DualityTests {
       $0.track.norm = 1
     }
 
+    await ctx.floatStore.receive(.delegate(.valueChanged))
     await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
@@ -163,7 +168,8 @@ struct DualityTests {
 
     await ctx.floatStore.send(.setValue(100.0))
 
-    await ctx.floatStore.receive(.title(.valueChanged(100))) {
+    await ctx.floatStore.receive(.delegate(.valueChanged))
+    await ctx.floatStore.receive(.title(.valueChanged(100, false))) {
       $0.title.value = 100
       $0.title.formattedValue = "100"
     }
@@ -174,13 +180,15 @@ struct DualityTests {
 
     await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
+    await ctx.floatStore.receive(.delegate(.valueChanged))
     await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
 
     await ctx.floatStore.send(.setValue(50.0))
 
-    await ctx.floatStore.receive(.title(.valueChanged(50))) {
+    await ctx.floatStore.receive(.delegate(.valueChanged))
+    await ctx.floatStore.receive(.title(.valueChanged(50, false))) {
       $0.title.value = 50
       $0.title.formattedValue = "50"
     }
@@ -191,6 +199,7 @@ struct DualityTests {
 
     await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
+    await ctx.floatStore.receive(.delegate(.valueChanged))
     await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
@@ -213,7 +222,8 @@ struct DualityTests {
 
     await ctx.floatStore.send(.setValue(1.23))
 
-    await ctx.floatStore.receive(.title(.valueChanged(1.23))) {
+    await ctx.floatStore.receive(.delegate(.valueChanged))
+    await ctx.floatStore.receive(.title(.valueChanged(1.23, false))) {
       $0.title.value = 1.23
       $0.title.formattedValue = "1.23"
     }
@@ -236,6 +246,7 @@ struct DualityTests {
 
     await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
+    await ctx.floatStore.receive(.delegate(.valueChanged))
     await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }

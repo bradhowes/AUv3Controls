@@ -41,6 +41,10 @@ extension Logger {
     self.info("\(label, privacy: .public) BEGIN")
     block()
   }
+
+  func action<T>(_ label: String, _ action: T) {
+    self.debug("\(label, privacy: .public) action: \(String(describing: action), privacy: .public)")
+  }
 }
 
 private let isRunningForPreviews = ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"

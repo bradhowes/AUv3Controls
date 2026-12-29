@@ -1,0 +1,18 @@
+{
+  "configurations" : [
+    {
+      "id" : "E6F70ABB-AAB2-4CBA-AF24-A5B6C9EEC0F4",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+
+  },
+  "testTargets" : [
+
+  ],
+  "version" : 1
+}
