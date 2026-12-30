@@ -40,11 +40,17 @@ public struct ToggleFeature {
   }
 
   public enum Action {
+    case delegate(Delegate)
+    case parameterValueChanged(AUValue)
     case setValue(Bool)
     case stopValueObservation
     case task
     case toggleTapped(Bool)
-    case valueChanged(AUValue)
+
+    @CasePathable
+    public enum Delegate: Sendable {
+      case valueChanged
+    }
   }
 
   private let notifyToggleValueChanged: ((AUParameterAddress) -> Void)?
@@ -61,19 +67,23 @@ public struct ToggleFeature {
   public var body: some Reducer<State, Action> {
     Reduce { state, action in
       switch action {
-      case let .setValue(value): return setValue(&state, value: value)
-      case .stopValueObservation: return stopValueObservation(&state)
-      case .task: return startValueObservation(&state)
-      case .toggleTapped(let value): return setValue(&state, value: value)
-      case .valueChanged(let value):
-        state.isOn = value.asBool
-        return .none
+      case .delegate: .none
+      case .parameterValueChanged(let value): parameterValueChanged(&state, value: value)
+      case let .setValue(value): setValue(&state, value: value)
+      case .stopValueObservation: stopValueObservation(&state)
+      case .task: startValueObservation(&state)
+      case .toggleTapped(let value): toggleTapped(&state, value: value)
       }
     }
   }
 }
 
 extension ToggleFeature {
+
+  private func parameterValueChanged(_ state: inout State, value: AUValue) -> Effect<Action> {
+    state.isOn = value.asBool
+    return .none
+  }
 
   private func setValue(_ state: inout State, value: Bool) -> Effect<Action> {
     state.isOn = value
@@ -102,7 +112,7 @@ extension ToggleFeature {
     (state.observerToken, stream) = parameter.startObserving()
     return .run { send in
       for await value in stream {
-        await send(.valueChanged(value))
+        await send(.parameterValueChanged(value))
       }
     }.cancellable(id: valueObservationCancelId, cancelInFlight: true)
   }
@@ -118,6 +128,13 @@ extension ToggleFeature {
     parameter.removeParameterObserver(token)
     state.observerToken = nil
     return .cancel(id: valueObservationCancelId)
+  }
+
+  private func toggleTapped(_ state: inout State, value: Bool) -> Effect<Action> {
+    .merge(
+      setValue(&state, value: value),
+      .send(.delegate(.valueChanged))
+    )
   }
 }
 
@@ -182,12 +199,12 @@ struct ToggleViewPreview: PreviewProvider {
       ToggleView(store: store1) { Text(store1.displayName) }
       ToggleView(store: store2) { Text(store2.displayName) }
       Button {
-        store1.send(.valueChanged(store1.isOn ? 0.0 : 1.0))
+        store1.send(.parameterValueChanged(store1.isOn ? 0.0 : 1.0))
       } label: {
         Text("Toggle Parameter 1")
       }
       Button {
-        store2.send(.valueChanged(store2.isOn ? 0.0 : 1.0))
+        store2.send(.parameterValueChanged(store2.isOn ? 0.0 : 1.0))
       } label: {
         Text("Toggle Parameter 2")
       }

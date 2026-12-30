@@ -59,10 +59,10 @@ struct ToggleFeatureTests {
     }
 
     ctx.param.setValue(1.0, originator: nil)
-    await store.receive(.valueChanged(1.0)) { $0.isOn = true }
+    await store.receive(\.parameterValueChanged, 1.0) { $0.isOn = true }
 
     ctx.param.setValue(0.0, originator: nil)
-    await store.receive(.valueChanged(0.0)) { $0.isOn = false }
+    await store.receive(\.parameterValueChanged, 0.0) { $0.isOn = false }
 
     await store.send(.stopValueObservation) {
       $0.observerToken = nil

@@ -20,7 +20,7 @@ public struct TitleFeature {
     public var formattedValue: String = ""
     public var emptyValue: String { self.knobLabelBehavior == .showInKnob ? " " : "" }
     public var showingValue: Bool { formattedValue != emptyValue }
-    public let showValueCancelId = "ShowValueCancelId[\(UUID().uuidString)]"
+    public let showValueCancelId: UUID
     public var value: Double
     public var knobLabelBehavior: Theme.Knob.LabelBehavior = .swapWithValue
     public var knobValueBehavior: Theme.Knob.ValueBehavior = .showWhenChanging
@@ -29,6 +29,8 @@ public struct TitleFeature {
     public let formatter: KnobValueFormatter
 
     public init(displayName: String, formatter: KnobValueFormatter, value: Double) {
+      @Dependency(\.uuid) var uuid
+      self.showValueCancelId = uuid()
       self.displayName = displayName
       self.formatter = formatter
       self.value = value
