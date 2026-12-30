@@ -41,9 +41,9 @@ public struct ToggleFeature {
 
   public enum Action {
     case delegate(Delegate)
+    case onDisappear
     case parameterValueChanged(AUValue)
     case setValue(Bool)
-    case stopValueObservation
     case task
     case toggleTapped(Bool)
 
@@ -55,24 +55,15 @@ public struct ToggleFeature {
     }
   }
 
-  private let notifyToggleValueChanged: ((AUParameterAddress) -> Void)?
-
-  /**
-   Intitialize instance.
-
-   - parameter notifyToggleValueChanged closure to invoke when the parameter value changes.
-   */
-  public init(notifyToggleValueChanged: ((AUParameterAddress) -> Void)? = nil) {
-    self.notifyToggleValueChanged = notifyToggleValueChanged
-  }
+  public init() {}
 
   public var body: some Reducer<State, Action> {
     Reduce { state, action in
       switch action {
       case .delegate: .none
+      case .onDisappear: stopValueObservation(&state)
       case .parameterValueChanged(let value): parameterValueChanged(&state, value: value)
       case let .setValue(value): setValue(&state, value: value)
-      case .stopValueObservation: stopValueObservation(&state)
       case .task: startValueObservation(&state)
       case .toggleTapped(let value): toggleTapped(&state, value: value)
       }
@@ -98,7 +89,6 @@ extension ToggleFeature {
         atHostTime: 0,
         eventType: .value
       )
-      notifyToggleValueChanged?(parameter.address)
     }
     return .none
   }
@@ -167,7 +157,7 @@ public struct ToggleView<Content: View>: View {
     }
     .toggleStyle(.checked)
     .task { await store.send(.task).finish() }
-    .onDisappear { store.send(.stopValueObservation) }
+    .onDisappear { store.send(.onDisappear) }
   }
 }
 

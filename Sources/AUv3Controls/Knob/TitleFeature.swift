@@ -38,8 +38,8 @@ public struct TitleFeature {
   }
 
   public enum Action {
-    case configure(Theme)
     case dragActive(Bool)
+    case themeChanged(Theme)
     case titleTapped
     case valueChanged(Double, Bool)
     case valueDisplayTimerFired
@@ -48,8 +48,8 @@ public struct TitleFeature {
   public var body: some Reducer<State, Action> {
     Reduce { state, action in
       switch action {
-      case .configure(let theme): configure(&state, theme: theme)
       case .dragActive(let value): state.setDragActive(value)
+      case .themeChanged(let theme): themeChanged(&state, theme: theme)
       case .titleTapped: showTitleEffect(state: &state)
       case let .valueChanged(value, silent): state.showValue(value, silently: silent)
       case .valueDisplayTimerFired: showTitleEffect(state: &state)
@@ -60,7 +60,7 @@ public struct TitleFeature {
 
 private extension TitleFeature {
 
-  func configure(_ state: inout State, theme: Theme) -> Effect<Action> {
+  func themeChanged(_ state: inout State, theme: Theme) -> Effect<Action> {
     state.knobLabelBehavior = theme.knob.labelBehavior
     state.knobValueBehavior = theme.knob.valueBehavior
     state.showValueMilliseconds = theme.knob.showValueDuration
@@ -165,7 +165,7 @@ public struct TitleView: View {
     }
     .task(id: theme) {
       // Reconfigure whenever the environment theme changes so label/value behaviors stay in sync.
-      await store.send(.configure(theme)).finish()
+      await store.send(.themeChanged(theme)).finish()
     }
   }
 }

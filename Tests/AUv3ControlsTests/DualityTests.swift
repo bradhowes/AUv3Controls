@@ -28,10 +28,7 @@ private final class Context {
   lazy var paramTree = AUParameterTree.createTree(withChildren: [boolParam, floatParam])
 
   lazy var boolStore = TestStore(initialState: ToggleFeature.State(parameter: paramTree.parameter(withAddress: 1)!)) {
-    ToggleFeature { [weak self] address in
-      guard let self else { return }
-      changed[address] = changed[address]! + 1
-    }
+    ToggleFeature()
   } withDependencies: {
     $0.uuid = .incrementing
     $0.continuousClock = clock
@@ -47,13 +44,6 @@ private final class Context {
   } withDependencies: {
     $0.uuid = .incrementing
     $0.continuousClock = clock
-  }
-
-  var changed: [AUParameterAddress:Int] = [:]
-
-  init() {
-    changed[1] = 0
-    changed[2] = 0
   }
 }
 
@@ -74,18 +64,16 @@ struct DualityTests {
     ctx.boolParam.setValue(0.0, originator: nil)
     await ctx.boolStore.receive(\.parameterValueChanged, 0.0) { $0.isOn = false }
 
-    await ctx.boolStore.send(.stopValueObservation) { $0.observerToken = nil }
+    await ctx.boolStore.send(.onDisappear) { $0.observerToken = nil }
     await ctx.boolStore.finish()
 
-    #expect(ctx.changed[1] == 0)
-    #expect(ctx.changed[2] == 0)
   }
 
   @MainActor
   @Test func remoteFloatValueChanged() async throws {
     let ctx = Context()
     _ = await ctx.floatStore.withExhaustivity(.off) {
-      await ctx.floatStore.send(.startValueObservation(debounceMilliseconds: ctx.theme.knob.valueChangeDebounce))
+      await ctx.floatStore.send(.task(debounceMilliseconds: ctx.theme.knob.valueChangeDebounce))
     }
 
     ctx.floatParam.setValue(0.0, originator: nil)
@@ -132,7 +120,7 @@ struct DualityTests {
       $0.title.formattedValue = ""
     }
 
-    await ctx.floatStore.send(.stopValueObservation) {
+    await ctx.floatStore.send(.onDisappear) {
       $0.observerToken = nil
     }
 
@@ -143,7 +131,7 @@ struct DualityTests {
   @Test func stateSetValue() async throws {
     let ctx = Context()
     _ = await ctx.floatStore.withExhaustivity(.off) {
-      await ctx.floatStore.send(.startValueObservation(debounceMilliseconds: ctx.theme.knob.valueChangeDebounce))
+      await ctx.floatStore.send(.task(debounceMilliseconds: ctx.theme.knob.valueChangeDebounce))
     }
 
     await ctx.floatStore.send(.setValue(100.0)) {
@@ -170,7 +158,7 @@ struct DualityTests {
       $0.title.formattedValue = ""
     }
 
-    await ctx.floatStore.send(.stopValueObservation) {
+    await ctx.floatStore.send(.onDisappear) {
       $0.observerToken = nil
       $0.title.formattedValue = ""
     }
@@ -183,7 +171,7 @@ struct DualityTests {
     let ctx = Context()
 
     _ = await ctx.floatStore.withExhaustivity(.off) {
-      await ctx.floatStore.send(.startValueObservation(debounceMilliseconds: ctx.theme.knob.valueChangeDebounce))
+      await ctx.floatStore.send(.task(debounceMilliseconds: ctx.theme.knob.valueChangeDebounce))
     }
 
     await ctx.floatStore.send(.setValue(1.23)) {
@@ -211,7 +199,7 @@ struct DualityTests {
     }
 
     
-    await ctx.floatStore.send(.stopValueObservation) {
+    await ctx.floatStore.send(.onDisappear) {
       $0.observerToken = nil
       $0.title.formattedValue = ""
     }

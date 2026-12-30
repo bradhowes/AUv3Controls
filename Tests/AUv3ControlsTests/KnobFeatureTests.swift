@@ -17,17 +17,11 @@ private final class Context {
   let tree: AUParameterTree
 
   lazy var test = TestStore(initialState: .init(parameter: param, formatter: .for(param.unit).locale(.testing))) {
-    KnobFeature() { [weak self] address in
-      guard let self else { return }
-      changed[address] = changed[address]! + 1
-    }
+    KnobFeature()
   }
-  var changed: [AUParameterAddress:Int] = [:]
 
   init() {
     tree = AUParameterTree.createTree(withChildren: [param])
-    changed[1] = 0
-    changed[2] = 0
   }
 }
 
@@ -65,7 +59,6 @@ struct KnobFeatureTests {
     await ctx.test.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
-    #expect(ctx.changed[1] == 2)
   }
 
   @MainActor
@@ -101,7 +94,6 @@ struct KnobFeatureTests {
     await ctx.test.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
-    #expect(ctx.changed[1] == 2)
   }
 
   @MainActor
@@ -184,7 +176,6 @@ struct KnobFeatureTests {
 
     try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
-    #expect(ctx.changed[1] == 1)
   }
 
   @MainActor
@@ -192,7 +183,7 @@ struct KnobFeatureTests {
     let ctx = Context()
 
     _ = await ctx.test.withExhaustivity(.off(showSkippedAssertions: false)) {
-      await ctx.test.send(.startValueObservation(debounceMilliseconds: ctx.theme.knob.valueChangeDebounce))
+      await ctx.test.send(.task(debounceMilliseconds: ctx.theme.knob.valueChangeDebounce))
     }
 
     await ctx.test.send(.track(.dragChanged(0.36))) {
@@ -222,13 +213,12 @@ struct KnobFeatureTests {
 //      }
 //    }
 
-    await ctx.test.send(.stopValueObservation) {
+    await ctx.test.send(.onDisappear) {
       $0.observerToken = nil
     }
 
     await ctx.test.finish()
 
-    #expect(ctx.changed[1] == 1)
   }
 
   @MainActor
@@ -263,7 +253,6 @@ struct KnobFeatureTests {
     // Already at the minimum, so nothing changes.
     await ctx.test.send(.accessibilityAdjusted(increment: false))
     await ctx.test.finish()
-    #expect(ctx.changed[1] == 2)
   }
 
   @MainActor
@@ -307,13 +296,12 @@ struct KnobFeatureTests {
       $0.title.formattedValue = ""
     }
     await ctx.test.finish()
-    #expect(ctx.changed[1] == 0)
   }
 
   @MainActor
   @Test func loneStopObservation() async {
     let ctx = Context()
-    await ctx.test.send(.stopValueObservation)
+    await ctx.test.send(.onDisappear)
     await ctx.test.finish()
   }
 

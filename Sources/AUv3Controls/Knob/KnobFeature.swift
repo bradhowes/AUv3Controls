@@ -119,11 +119,11 @@ public struct KnobFeature {
     case accessibilityEditedValue
     case delegate(Delegate)
     case editorDismissed(String?)
+    case onDisappear
     case parameterValueChanged(Double)
     case setValue(Double)
     case setValueSilently(Double)
-    case startValueObservation(debounceMilliseconds: Int)
-    case stopValueObservation
+    case task(debounceMilliseconds: Int)
     case title(TitleFeature.Action)
     case track(TrackFeature.Action)
 
@@ -138,16 +138,7 @@ public struct KnobFeature {
   /// The amount in normalized space (0.0-1.0) that a single VoiceOver increment/decrement changes the knob.
   public static let accessibilityNormStep: Double = 0.01
 
-  private let notifyTrackValueChanged: ((AUParameterAddress) -> Void)?
-
-  /**
-   Intitialize instance.
-
-   - parameter notifyTrackValueChanged closure to invoke when the parameter value changes.
-   */
-  public init(_ notifyTrackValueChanged: ((AUParameterAddress) -> Void)? = nil) {
-    self.notifyTrackValueChanged = notifyTrackValueChanged
-  }
+  public init() {}
 
   public var body: some Reducer<State, Action> {
     Scope(state: \.track, action: \.track) { TrackFeature() }
@@ -160,11 +151,11 @@ public struct KnobFeature {
       case .accessibilityEditedValue: showEditor(&state)
       case .delegate: .none
       case .editorDismissed(let value): editorDismissed(&state, value: value)
+      case .onDisappear: stopValueObservation(&state)
       case .parameterValueChanged(let value): parameterValueChanged(&state, value: value)
       case .setValue(let value): setValue(&state, value: value, silently: false)
       case .setValueSilently(let value): setValue(&state, value: value, silently: true)
-      case .startValueObservation(let debounce): startValueObservation(&state, debounceMilliseconds: debounce)
-      case .stopValueObservation: stopValueObservation(&state)
+      case .task(let debounce): startValueObservation(&state, debounceMilliseconds: debounce)
       case .title(let action): processTitleAction(&state, action: action)
       case .track(let action): processTrackAction(&state, action: action)
       }
@@ -338,7 +329,6 @@ private extension KnobFeature {
       let newValue = AUValue(value)
       if parameter.value != newValue {
         parameter.setValue(newValue, originator: state.observerToken, atHostTime: 0, eventType: cause)
-        notifyTrackValueChanged?(parameter.address)
       }
     }
     return .none
@@ -383,8 +373,9 @@ public struct KnobView: View {
       store.send(.accessibilityEditedValue)
     }
     .task(id: theme.knob.valueChangeDebounce) {
-      await store.send(.startValueObservation(debounceMilliseconds: theme.knob.valueChangeDebounce)).finish()
+      await store.send(.task(debounceMilliseconds: theme.knob.valueChangeDebounce)).finish()
     }
+    .onDisappear { store.send(.onDisappear) }
     .knobValueEditor(theme: theme, title: title, store: store)
     // .id(store.id)
   }

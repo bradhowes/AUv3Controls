@@ -21,7 +21,7 @@ struct AUMainView: View {
   let knobWidth: CGFloat = 160
 
   init(gain: AUParameter) {
-    gainStore = Store(initialState: KnobFeature.State(parameter: gain)) { KnobFeature(parameter: gain) }
+    gainStore = Store(initialState: KnobFeature.State(parameter: gain)) { KnobFeature() }
   }
 
   var body: some View {

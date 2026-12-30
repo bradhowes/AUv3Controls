@@ -64,7 +64,7 @@ struct ToggleFeatureTests {
     ctx.param.setValue(0.0, originator: nil)
     await store.receive(\.parameterValueChanged, 0.0) { $0.isOn = false }
 
-    await store.send(.stopValueObservation) {
+    await store.send(.onDisappear) {
       $0.observerToken = nil
     }
   }
@@ -92,7 +92,7 @@ struct ToggleFeatureTests {
     await store.receive(\.delegate.valueChanged)
     #expect(ctx.param.value == 0.0)
 
-    await store.send(.stopValueObservation) {
+    await store.send(.onDisappear) {
       $0.observerToken = nil
     }
   }
@@ -116,7 +116,7 @@ struct ToggleFeatureTests {
     }
     #expect(ctx.param.value == 0.0)
 
-    await store.send(.stopValueObservation) {
+    await store.send(.onDisappear) {
       $0.observerToken = nil
     }
   }
@@ -142,7 +142,7 @@ struct ToggleFeatureTests {
       assertSnapshot(matching: view)
     }
 
-    await view.store.send(.stopValueObservation).finish()
+    await view.store.send(.onDisappear).finish()
   }
 
   @MainActor
@@ -166,7 +166,7 @@ struct ToggleFeatureTests {
       assertSnapshot(matching: view)
     }
 
-    await view.store.send(.stopValueObservation).finish()
+    await view.store.send(.onDisappear).finish()
   }
 
   @MainActor
