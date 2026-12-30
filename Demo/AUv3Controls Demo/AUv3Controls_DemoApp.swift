@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct AUv3Controls_DemoApp: App {
   let disableAnimations: Bool
+  let synth: MockSynth
 
   init() {
     let arguments = ProcessInfo.processInfo.arguments
@@ -16,12 +17,13 @@ struct AUv3Controls_DemoApp: App {
     } else {
       self.disableAnimations = false
     }
+    self.synth = MockSynth()
   }
 
   var body: some Scene {
     WindowGroup {
       TabView {
-        DualityView(disableAnimations: disableAnimations)
+        DualityView(synth: synth, disableAnimations: disableAnimations)
           .padding()
           .tabItem {
             Label("Duality", systemImage: "1.circle")

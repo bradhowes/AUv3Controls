@@ -3,7 +3,7 @@
 import AVFoundation
 import SwiftUI
 
-class MockSynth {
+public final class MockSynth {
   let paramTree: AUParameterTree
 
   // Duality parameters
@@ -33,7 +33,7 @@ class MockSynth {
   // the AUParameter it belongs to has changed.
   private var bindings: [AUParameterAddress: Binding<Double>] = [:]
 
-  init() {
+  public init() {
     retrigger = AUParameterTree.createBoolean(withIdentifier: "Retrigger", name: "Retrigger", address: 1)
     monophonic = AUParameterTree.createBoolean(withIdentifier: "Monophonic", name: "Monophonic", address: 2)
     frequency = AUParameterTree.createFloat(withIdentifier: "Frequency", name: "Frequency", address: 3, range: 10...20_000,

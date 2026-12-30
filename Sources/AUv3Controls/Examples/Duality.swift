@@ -5,7 +5,7 @@ import ComposableArchitecture
 import SwiftUI
 
 public struct DualityView: View {
-  private let synth = MockSynth()
+  private let synth: MockSynth
   private let disableAnimations: Bool
 
   @State private var retrigger: StoreOf<ToggleFeature>
@@ -18,7 +18,9 @@ public struct DualityView: View {
   @State private var frequencySlider: Double = 0.0
   @State private var panSlider: Double = 0.0
 
-  public init(disableAnimations: Bool = false) {
+  // NOTE: expectation is that synth never changes.
+  public init(synth: MockSynth, disableAnimations: Bool = false) {
+    self.synth = synth
     self.disableAnimations = disableAnimations
     retrigger = .init(initialState: ToggleFeature.State(parameter: synth.retrigger)) { ToggleFeature() }
     monophonic = .init(initialState: ToggleFeature.State(parameter: synth.monophonic)) { ToggleFeature() }
@@ -96,7 +98,7 @@ struct DualityViewPreview: PreviewProvider {
   @MainActor
   static var previews: some View {
     VStack {
-      DualityView()
+      DualityView(synth: MockSynth())
     }
   }
 }
