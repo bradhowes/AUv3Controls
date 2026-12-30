@@ -102,6 +102,9 @@ extension ToggleFeature {
     }
     let stream: AsyncStream<AUValue>
     (state.observerToken, stream) = parameter.startObserving()
+
+    parameter.setValue(state.isOn.asValue, originator: state.observerToken, atHostTime: 0, eventType: .value)
+
     return .run { send in
       for await value in stream {
         await send(.parameterValueChanged(value))

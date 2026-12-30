@@ -303,6 +303,7 @@ private extension KnobFeature {
 
     let (observerToken, stream) = parameter.startObserving()
     state.observerToken = observerToken
+    parameter.setValue(AUValue(state.value), originator: observerToken, atHostTime: 0, eventType: .value)
 
     return .run { [duration = state.valueChangeDebounce] send in
       if Task.isCancelled { return }
@@ -344,7 +345,6 @@ public struct KnobView: View {
   @Environment(\.auv3ControlsGroupName) var groupName
 
   public init(store: StoreOf<KnobFeature>) {
-    print("-- KnobView.init \(store.displayName)")
     self.store = store
   }
 
