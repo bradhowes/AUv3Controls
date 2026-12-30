@@ -102,7 +102,6 @@ struct KnobFeatureTests {
     await ctx.test.receive(.track(.valueChanged(25))) {
       $0.track.norm = 0.25
     }
-    await ctx.test.receive(.delegate(.valueChanged))
     await ctx.test.send(.track(.dragChanged(0.0))) { state in
       state.track.norm = 0.0
     }
@@ -327,12 +326,26 @@ struct KnobFeatureTests {
     }
     @Dependency(\.continuousClock) var clock
     try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
-    await ctx.test.receive(.delegate(.valueChanged))
     await ctx.test.receive(.title(.valueDisplayTimerFired)) {
       $0.title.formattedValue = ""
     }
     await ctx.test.finish()
     #expect(ctx.param.value == 42.0)
+  }
+
+  @MainActor
+  @Test func tapDoesNotNotifyDelegate() async throws {
+    let ctx = Context()
+    // A single tap only reveals the current value -- it must not report a value change.
+    await ctx.test.send(.track(.viewTapped(times: 1)))
+    await ctx.test.receive(.title(.valueChanged(0, false))) {
+      $0.title.formattedValue = "0"
+    }
+    await ctx.test.receive(.title(.valueDisplayTimerFired)) {
+      $0.title.formattedValue = ""
+    }
+    await ctx.test.finish()
+    #expect(ctx.changed[1] == 0)
   }
 
   @MainActor

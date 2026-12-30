@@ -248,11 +248,15 @@ private extension KnobFeature {
       }
     }
 
+    // Only drag actions originate a value change here. Taps do not change the value, and `.valueChanged` /
+    // `.normChanged` are the result of a change that has already been reported (e.g. by `parameterValueChanged`).
+    guard let cause = action.cause else { return effect }
+
     let value = state.normValueTransform.normToValue(state.track.norm)
     return .merge(
       effect,
       .send(.delegate(.valueChanged)),
-      trackValueChanged(state: state, value: value, cause: action.cause)
+      trackValueChanged(state: state, value: value, cause: cause)
     )
   }
 

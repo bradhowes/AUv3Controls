@@ -37,6 +37,19 @@ struct ToggleFeatureTests {
   }
 
   @MainActor
+  @Test func initializationUsesParameterValue() {
+    let ctx = Context()
+    let param = ctx.tree.parameter(withAddress: 10)!
+    param.value = 1.0
+
+    let state = ToggleFeature.State(parameter: param)
+
+    #expect(state.isOn)
+    // Creating the state must not change the parameter's value.
+    #expect(param.value == 1.0)
+  }
+
+  @MainActor
   @Test func toggleObservations() async {
     let ctx = Context()
     let store = ctx.makeStore()
@@ -116,7 +129,8 @@ struct ToggleFeatureTests {
       }
     }
 
-    let view = MyView(store: Store(initialState: .init(parameter: ctx.param, isOn: false)) {
+    ctx.param.value = 0.0
+    let view = MyView(store: Store(initialState: .init(parameter: ctx.param)) {
       ToggleFeature()
     })
 
@@ -139,7 +153,8 @@ struct ToggleFeatureTests {
       }
     }
 
-    let view = MyView(store: Store(initialState: .init(parameter: ctx.param, isOn: true)) {
+    ctx.param.value = 1.0
+    let view = MyView(store: Store(initialState: .init(parameter: ctx.param)) {
       ToggleFeature()
     })
 

@@ -17,13 +17,18 @@ public struct ToggleFeature {
 
     @ObservationStateIgnored internal var observerToken: AUParameterObserverToken?
 
-    public init(parameter: AUParameter, isOn: Bool = false) {
-      self.isOn = isOn
+    /**
+     Initialize state from an `AUParameter`. The initial `isOn` value comes from the parameter's current value; the
+     parameter itself is not modified.
+
+     - parameter parameter: the `AUParameter` to control
+     */
+    public init(parameter: AUParameter) {
+      self.isOn = parameter.value.asBool
       self.parameter = parameter
       self.displayName = parameter.displayName
       self.valueObservationCancelId = "valueObservationCancelId[AUParameter: \(parameter.address)])"
       self.observerToken = nil
-      parameter.setValue(isOn.asValue, originator: nil)
     }
 
     public init(isOn: Bool = false, displayName: String) {
@@ -162,13 +167,17 @@ extension ToggleView where Content == EmptyView {
 
 struct ToggleViewPreview: PreviewProvider {
   static let param1 = AUParameterTree.createBoolean(withIdentifier: "Retrigger", name: "Retrigger", address: 1)
-  static let param2 = AUParameterTree.createBoolean(withIdentifier: "Monophonic", name: "Monophonic", address: 2)
+  static let param2 = {
+    let param = AUParameterTree.createBoolean(withIdentifier: "Monophonic", name: "Monophonic", address: 2)
+    param.value = 1.0
+    return param
+  }()
 
   @State static var store1 = Store(initialState: ToggleFeature.State(parameter: param1)) {
     ToggleFeature()
   }
 
-  @State static var store2 = Store(initialState: ToggleFeature.State(parameter: param2, isOn: true)) {
+  @State static var store2 = Store(initialState: ToggleFeature.State(parameter: param2)) {
     ToggleFeature()
   }
 

@@ -104,64 +104,65 @@ struct EnvelopeView: View {
 
 struct AmpEnvelopeView: View {
   @Environment(\.auv3ControlsTheme) private var theme
-  let synth: MockSynth
+  let store: StoreOf<EnvelopeFeature>
 
   var body: some View {
     ScrollView(.horizontal) {
-      EnvelopeView(
-        title: "Amp",
-        store: Store(
-          initialState: EnvelopeFeature.State(
-            delay: synth.ampDelay,
-            attack: synth.ampAttack,
-            hold: synth.ampHold,
-            decay: synth.ampDecay,
-            sustain: synth.ampSustain,
-            release: synth.ampRelease
-          )
-        ) {
-          EnvelopeFeature()
-        }
-      )
-      .padding(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-      .border(theme.colors.controlForeground)
+      EnvelopeView(title: "Amp", store: store)
+        .padding(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+        .border(theme.colors.controlForeground)
     }
   }
 }
 
 struct ModEnvelopeView: View {
   @Environment(\.auv3ControlsTheme) private var theme
-  let synth: MockSynth
+  let store: StoreOf<EnvelopeFeature>
 
   var body: some View {
     ScrollView(.horizontal) {
-      EnvelopeView(
-        title: "Mod",
-        store: Store(
-          initialState: EnvelopeFeature.State(
-            delay: synth.modDelay,
-            attack: synth.modAttack,
-            hold: synth.modHold,
-            decay: synth.modDecay,
-            sustain: synth.modSustain,
-            release: synth.modRelease
-          )
-        ) {
-          EnvelopeFeature()
-        }
-      )
-      .padding(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-      .border(theme.colors.controlForeground)
+      EnvelopeView(title: "Mod", store: store)
+        .padding(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+        .border(theme.colors.controlForeground)
     }
   }
 }
 
 public struct EnvelopeViews: View {
-  private let synth = MockSynth()
   private let disableAnimations: Bool
+
+  // Held in @State so that the stores (and their knob/toggle state and parameter observers) survive re-evaluation of
+  // `body` and re-creation of this view by its parent.
+  @State private var ampStore: StoreOf<EnvelopeFeature>
+  @State private var modStore: StoreOf<EnvelopeFeature>
 
   public init(disableAnimations: Bool = false) {
     self.disableAnimations = disableAnimations
+    let synth = MockSynth()
+    _ampStore = State(initialValue: Store(
+      initialState: EnvelopeFeature.State(
+        delay: synth.ampDelay,
+        attack: synth.ampAttack,
+        hold: synth.ampHold,
+        decay: synth.ampDecay,
+        sustain: synth.ampSustain,
+        release: synth.ampRelease
+      )
+    ) {
+      EnvelopeFeature()
+    })
+    _modStore = State(initialValue: Store(
+      initialState: EnvelopeFeature.State(
+        delay: synth.modDelay,
+        attack: synth.modAttack,
+        hold: synth.modHold,
+        decay: synth.modDecay,
+        sustain: synth.modSustain,
+        release: synth.modRelease
+      )
+    ) {
+      EnvelopeFeature()
+    })
   }
 
   private func theme(title: String) -> Theme {
@@ -184,9 +185,9 @@ public struct EnvelopeViews: View {
 
   public var body: some View {
     VStack {
-      AmpEnvelopeView(synth: synth)
+      AmpEnvelopeView(store: ampStore)
         .auv3ControlsTheme(theme(title: "Amp"))
-      ModEnvelopeView(synth: synth)
+      ModEnvelopeView(store: modStore)
         .auv3ControlsTheme(theme(title: "Mod"))
     }
   }
