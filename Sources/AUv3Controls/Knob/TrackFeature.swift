@@ -27,7 +27,7 @@ public struct TrackFeature {
     }
   }
 
-  public enum Action: Equatable, Sendable {
+  public enum Action {
     case dragStarted(Double)
     case dragChanged(Double)
     case dragEnded(Double)

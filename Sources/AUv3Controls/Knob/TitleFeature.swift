@@ -35,7 +35,7 @@ public struct TitleFeature {
     }
   }
 
-  public enum Action: Equatable, Sendable {
+  public enum Action {
     case configure(Theme)
     case dragActive(Bool)
     case titleTapped

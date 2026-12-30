@@ -112,7 +112,7 @@ public struct KnobFeature {
     }
   }
 
-  public enum Action: Equatable {
+  public enum Action {
     /// VoiceOver adjustable action -- move the knob value up (`true`) or down (`false`) by ``accessibilityNormStep``.
     case accessibilityAdjust(increment: Bool)
     /// VoiceOver custom action -- show the value editor so a new value can be entered.
