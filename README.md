@@ -21,6 +21,9 @@ And below is a rendering of the same component on macOS using the "dark" color s
 
 # Change Log
 
+* v2.2.0 -- New `.delegate(.valueChanged)` action to communicate to parents when user has changed the control. There are 
+additional internal changes which may affect tests relying on internal reducer activity.
+* v2.1.0 -- Accessibility support for knob and toggle.
 * v2.0.0 -- Reworked the value editor. Each KnobFeature has its own which significantly simplifies the code. The `Theme`
 definition has been broken into separate chunks for better unstanding. There is a new `@Environment` setting called 
 `auv3ControlsGroupName` which affects the title of any value editor in its hierarchy. When present, the title will be the
@@ -134,7 +137,7 @@ which is then seen by the other control. To build and run, open the Xcode projec
 folder. 
 
 > **NOTE** : Make sure that the AUv3Controls package [Package.swift](Package.swift) file is not currently open or else the
-> demo will fail to build.
+> demo will fail to build. Better yet, always use the CI/AUv3Controls
 
 [ci]: https://github.com/bradhowes/AUv3Controls/actions/workflows/CI.yml
 [status]: https://github.com/bradhowes/AUv3Controls/workflows/CI/badge.svg

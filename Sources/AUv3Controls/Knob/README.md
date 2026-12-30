@@ -4,8 +4,6 @@ Collection of Composable Architecture features that together make up a knob that
 value. The top-level feature is the [KnobFeature](KnobFeature.swift). It serves as the coordinator for the other
 features that perform specialized tasks.
 
-- [ControlFeature](ControlFeature.swift) -- holds the 'track' of the knob and its title, and keeps them up to date when
-an AUParameter changes.
 - [EditorFeature](EditorFeature.swift) -- provides a view that allows for editing of a AUParameter value using the 
 keyboard.
 - [KnobFeature](KnobFeature.swift) -- the main feature for a floating-point control. It contains and relies on other

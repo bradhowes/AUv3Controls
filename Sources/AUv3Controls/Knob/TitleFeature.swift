@@ -60,18 +60,18 @@ public struct TitleFeature {
 
 private extension TitleFeature {
 
+  func showTitleEffect(state: inout State) -> Effect<Action> {
+    if state.knobValueBehavior != .alwaysShow {
+      state.formattedValue = state.emptyValue
+    }
+    return .cancel(id: state.showValueCancelId)
+  }
+
   func themeChanged(_ state: inout State, theme: Theme) -> Effect<Action> {
     state.knobLabelBehavior = theme.knob.labelBehavior
     state.knobValueBehavior = theme.knob.valueBehavior
     state.showValueMilliseconds = theme.knob.showValueDuration
     state.formattedValue = state.knobValueBehavior == .alwaysShow ? state.formatter.forDisplay(state.value) : state.emptyValue
-    return .cancel(id: state.showValueCancelId)
-  }
-
-  func showTitleEffect(state: inout State) -> Effect<Action> {
-    if state.knobValueBehavior != .alwaysShow {
-      state.formattedValue = state.emptyValue
-    }
     return .cancel(id: state.showValueCancelId)
   }
 }
@@ -147,12 +147,9 @@ public struct TitleView: View {
   public var body: some View {
     Group {
       switch theme.knob.labelBehavior {
-      case .showWithValue:
-        ShownWithValue(store: store)
-      case .swapWithValue:
-        SwappedWithValue(store: store)
-      case .showInKnob:
-        OnlyShowValue(store: store)
+      case .showWithValue: ShownWithValue(store: store)
+      case .swapWithValue: SwappedWithValue(store: store)
+      case .showInKnob: OnlyShowValue(store: store)
       }
     }
     .foregroundColor(theme.colors.text)

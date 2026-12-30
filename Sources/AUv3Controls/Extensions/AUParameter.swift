@@ -4,7 +4,6 @@ import AudioToolbox.AUParameters
 
 extension AUParameter {
 
-  /// Tuple containing the results of ``startObserving``
   public typealias ObservationState = (AUParameterObserverToken, AsyncStream<AUValue>)
 
   /**
@@ -17,7 +16,7 @@ extension AUParameter {
    Ideally, we would just return the AsyncStream, but the parameter APIs make use of the observer token to eliminate
    notification loops.
 
-   Thus it is the responsibility of the caller to invoke ``AUParameter/removeParameterObserver(_:)``
+   Thus it is the responsibility of the caller to invoke `removeParameterObserver` when appropriate.
    */
   public func startObserving(onTermination: (@Sendable (Any) -> Void)? = nil) -> ObservationState {
     let (stream, continuation) = AsyncStream<AUValue>.makeStream()

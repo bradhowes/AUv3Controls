@@ -47,7 +47,7 @@ public struct KnobFeature {
      Initialze reducer with values from AUParameter definition.
 
      - parameter parameter: the `AUParameter` to use
-     - parameter formatter: optional KnobValueFormatter to use
+     - parameter formatter: optional ``KnobValueFormatter`` to use to format the value when shown to in view
      */
     public init(parameter: AUParameter, formatter: KnobValueFormatter? = nil) {
       @Dependency(\.uuid) var uuid
@@ -82,13 +82,15 @@ public struct KnobFeature {
      - parameter minimumValue: the minimum value of the control
      - parameter maximumValue: the maximum value of the control
      - parameter logarithmic: if `true` the control works in the logarithmic scale
+     - parameter formatter: optional ``KnobValueFormatter`` to use to format the value when shown to in view
      */
     public init(
       value: Double,
       displayName: String,
       minimumValue: Double,
       maximumValue: Double,
-      logarithmic: Bool
+      logarithmic: Bool,
+      formatter: KnobValueFormatter? = nil
     ) {
       @Dependency(\.uuid) var uuid
       let normValueTransform: NormValueTransform = .init(
@@ -97,7 +99,7 @@ public struct KnobFeature {
         logScale: logarithmic
       )
       self.normValueTransform = normValueTransform
-      let formatter = KnobValueFormatter.general()
+      let formatter = formatter ?? KnobValueFormatter.general()
       self.formatter = formatter
       self.id = uuid().asUInt64
       self.parameter = nil
@@ -117,14 +119,23 @@ public struct KnobFeature {
     case accessibilityAdjusted(increment: Bool)
     /// VoiceOver custom action -- show the value editor so a new value can be entered.
     case accessibilityEditedValue
+    /// Actions to delegate to the parent
     case delegate(Delegate)
+    /// Value editor was dismissed
     case editorDismissed(String?)
+    /// Knob view has gone away
     case onDisappear
+    /// Notification that the AUParameter's value changed
     case parameterValueChanged(Double)
+    /// Injection of a new value by parent.
     case setValue(Double)
+    /// Injection of a new value that updates the indicator and any visible text.
     case setValueSilently(Double)
+    /// Knob view is visible.
     case task(debounceMilliseconds: Int)
+    /// Internal title view actions
     case title(TitleFeature.Action)
+    /// Internal track view actions
     case track(TrackFeature.Action)
 
     @CasePathable

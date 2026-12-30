@@ -79,7 +79,7 @@ extension Color {
   /**
    Look for a color asset with a given name, resulting in `None` if the named asset was not found.
 
-   - parameter named: the name to look for
+   - parameter name: the name to look for
    - parameter bundle: where to look for the asset
    */
   public init?(named name: String, bundle: Bundle = .main) {
@@ -101,7 +101,7 @@ extension Color {
   /**
    Look for a color asset with a given name, returning `true` if found.
 
-   - parameter named: the name to look for
+   - parameter name: the name to look for
    - parameter bundle: where to look for the asset
    */
   public static func assetExists(named name: String, bundle: Bundle = .main) -> Bool {

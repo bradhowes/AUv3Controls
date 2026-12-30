@@ -45,11 +45,9 @@ public struct TrackFeature {
 
   public var body: some Reducer<State, Action> {
     Reduce { state, action in
-
       switch action {
-      case let .dragStarted(value), let .dragChanged(value), let .dragEnded(value):
-        return normChanged(&state, norm: value)
-      case .viewTapped: return .none
+      case let .dragStarted(value), let .dragChanged(value), let .dragEnded(value): normChanged(&state, norm: value)
+      case .viewTapped: .none
       }
     }
   }
