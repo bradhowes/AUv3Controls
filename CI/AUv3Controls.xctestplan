@@ -2,17 +2,25 @@
   "configurations" : [
     {
       "id" : "E6F70ABB-AAB2-4CBA-AF24-A5B6C9EEC0F4",
-      "name" : "Configuration 1",
+      "name" : "Test Scheme Action",
       "options" : {
 
       }
     }
   ],
   "defaultOptions" : {
-
+    "codeCoverage" : true,
+    "performanceAntipatternCheckerEnabled" : true,
+    "testInteropMode" : "complete"
   },
   "testTargets" : [
-
+    {
+      "target" : {
+        "containerPath" : "container:..",
+        "identifier" : "AUv3ControlsTests",
+        "name" : "AUv3ControlsTests"
+      }
+    }
   ],
   "version" : 1
 }

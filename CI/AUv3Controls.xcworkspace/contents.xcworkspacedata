@@ -2,6 +2,9 @@
 <Workspace
    version = "1.0">
    <FileRef
-      location = "container:../Package.swift">
+      location = "group:..">
+   </FileRef>
+   <FileRef
+      location = "group:AUv3Controls Demo.xcodeproj">
    </FileRef>
 </Workspace>

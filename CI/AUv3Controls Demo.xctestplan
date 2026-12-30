@@ -32,6 +32,13 @@
         "identifier" : "BD82FB6330CE0F8E00D1BA39",
         "name" : "AUv3Controls DemoUITests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:..",
+        "identifier" : "AUv3ControlsTests",
+        "name" : "AUv3ControlsTests"
+      }
     }
   ],
   "version" : 1
