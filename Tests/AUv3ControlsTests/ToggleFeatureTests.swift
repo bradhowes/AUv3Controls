@@ -81,11 +81,15 @@ struct ToggleFeatureTests {
     await store.send(.toggleTapped(true)) {
       $0.isOn = true
     }
+
+    await store.receive(\.delegate.valueChanged)
     #expect(ctx.param.value == 1.0)
 
     await store.send(.toggleTapped(false)) {
       $0.isOn = false
     }
+
+    await store.receive(\.delegate.valueChanged)
     #expect(ctx.param.value == 0.0)
 
     await store.send(.stopValueObservation) {

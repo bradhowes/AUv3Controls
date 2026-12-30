@@ -28,6 +28,7 @@ private final class Context {
   } withDependencies: {
     $0.continuousClock = clock
     $0.mainQueue = mainQueue.eraseToAnyScheduler()
+    $0.uuid = .incrementing
   }
 
   lazy var live = Store(
@@ -41,12 +42,13 @@ private final class Context {
   } withDependencies: {
     $0.continuousClock = ImmediateClock()
     $0.mainQueue = DispatchQueue.main.eraseToAnyScheduler()
+    $0.uuid = .incrementing
   }
 
   init() {}
 }
 
-@Suite(.dependencies)
+@Suite
 struct TitleFeatureTests {
 
   @MainActor
@@ -65,7 +67,7 @@ struct TitleFeatureTests {
 
     await ctx.clock.advance(by: .milliseconds(ctx.theme.knob.showValueDuration))
 
-    await ctx.test.receive(.valueDisplayTimerFired) {
+    await ctx.test.receive(\.valueDisplayTimerFired) {
       $0.formattedValue = ""
     }
   }
@@ -87,7 +89,7 @@ struct TitleFeatureTests {
 
     await ctx.clock.advance(by: .milliseconds(ctx.theme.knob.showValueDuration))
 
-    await ctx.test.receive(.valueDisplayTimerFired) {
+    await ctx.test.receive(\.valueDisplayTimerFired) {
       $0.formattedValue = ""
     }
   }
@@ -101,7 +103,7 @@ struct TitleFeatureTests {
     }
     await ctx.clock.advance(by: .milliseconds(ctx.theme.knob.showValueDuration))
     // await ctx.mainQueue.advance(by: .milliseconds(ctx.theme.knob.showValueDuration))
-    await ctx.test.receive(.valueDisplayTimerFired) { state in
+    await ctx.test.receive(\.valueDisplayTimerFired) { state in
       state.formattedValue = ""
     }
   }
@@ -123,7 +125,6 @@ struct TitleFeatureTests {
   @MainActor
   @Test func normalRendering() async throws {
     let ctx = Context()
-
     struct MyView: SwiftUI.View {
       @State var store: StoreOf<TitleFeature>
       
@@ -132,17 +133,8 @@ struct TitleFeatureTests {
       }
     }
     
-    let view = MyView(
-      store: Store(
-        initialState: .init(
-          displayName: ctx.param.displayName,
-          formatter: KnobValueFormatter.general(1...2).locale(.testing),
-          value: Double(ctx.param.value)
-        )
-      ) {
-        TitleFeature()
-      }
-    )
+    let view = MyView(store: ctx.live)
+
     withSnapshotTesting(record: .failed) {
       assertSnapshot(matching: view)
     }

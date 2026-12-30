@@ -45,7 +45,7 @@ struct KnobFeatureTests {
     }
     #expect(ctx.test.state.value == 36.0)
 
-    await ctx.test.receive(.title(.valueChanged(36, false))) {
+    await ctx.test.receive(\.title.valueChanged) {
       $0.title.value = 36
       $0.title.formattedValue = "36"
     }
@@ -53,23 +53,23 @@ struct KnobFeatureTests {
     @Dependency(\.continuousClock) var clock
 
     try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
-    await ctx.test.receive(.delegate(.valueChanged))
-    await ctx.test.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.test.receive(\.delegate.valueChanged)
+    await ctx.test.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
     await ctx.test.send(.track(.dragChanged(0.0))) { state in
       state.track.norm = 0.0
     }
 
-    await ctx.test.receive(.title(.valueChanged(0, false))) {
+    await ctx.test.receive(\.title.valueChanged) {
       $0.title.value = 0
       $0.title.formattedValue = "0"
     }
 
     try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
-    await ctx.test.receive(.delegate(.valueChanged))
-    await ctx.test.receive(.title(.valueDisplayTimerFired)) { state in
-      state.title.formattedValue = ""
+    await ctx.test.receive(\.delegate.valueChanged)
+    await ctx.test.receive(\.title.valueDisplayTimerFired) {
+      $0.title.formattedValue = ""
     }
     #expect(ctx.changed[1] == 2)
   }
@@ -82,39 +82,39 @@ struct KnobFeatureTests {
     }
     #expect(ctx.test.state.value == 36.0)
 
-    await ctx.test.receive(.title(.valueChanged(36, false))) {
+    await ctx.test.receive(\.title.valueChanged) {
       $0.title.value = 36
       $0.title.formattedValue = "36"
     }
 
     @Dependency(\.continuousClock) var clock
     try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
-    await ctx.test.receive(.delegate(.valueChanged))
-    await ctx.test.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.test.receive(\.delegate.valueChanged)
+    await ctx.test.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
 
     await ctx.test.send(.setValueSilently(25.0))
-    await ctx.test.receive(.title(.valueChanged(25.0, true))) {
+    await ctx.test.receive(\.title.valueChanged) {
       $0.title.formattedValue = "25"
       $0.title.value = 25.0
     }
-    await ctx.test.receive(.track(.valueChanged(25))) {
+    await ctx.test.receive(\.track.valueChanged, 25) {
       $0.track.norm = 0.25
     }
     await ctx.test.send(.track(.dragChanged(0.0))) { state in
       state.track.norm = 0.0
     }
 
-    await ctx.test.receive(.title(.valueChanged(0.0, false))) {
+    await ctx.test.receive(\.title.valueChanged) {
       $0.title.value = 0
       $0.title.formattedValue = "0"
     }
 
     try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
-    await ctx.test.receive(.delegate(.valueChanged))
-    await ctx.test.receive(.title(.valueDisplayTimerFired)) { state in
-      state.title.formattedValue = ""
+    await ctx.test.receive(\.delegate.valueChanged)
+    await ctx.test.receive(\.title.valueDisplayTimerFired) {
+      $0.title.formattedValue = ""
     }
     #expect(ctx.changed[1] == 2)
   }
@@ -127,15 +127,15 @@ struct KnobFeatureTests {
     }
     #expect(ctx.test.state.value == 18.0)
 
-    await ctx.test.receive(.title(.valueChanged(18, false))) {
+    await ctx.test.receive(\.title.valueChanged) {
       $0.title.value = 18
       $0.title.formattedValue = "18"
     }
 
     @Dependency(\.continuousClock) var clock
     try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
-    await ctx.test.receive(.delegate(.valueChanged))
-    await ctx.test.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.test.receive(\.delegate.valueChanged)
+    await ctx.test.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
     await ctx.test.finish()
@@ -150,26 +150,26 @@ struct KnobFeatureTests {
 
     #expect(ctx.test.state.value == 18.0)
 
-    await ctx.test.receive(.title(.valueChanged(18, false))) {
+    await ctx.test.receive(\.title.valueChanged) {
       $0.title.value = 18
       $0.title.formattedValue = "18"
     }
 
     @Dependency(\.continuousClock) var clock
     try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
-    await ctx.test.receive(.delegate(.valueChanged))
-    await ctx.test.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.test.receive(\.delegate.valueChanged)
+    await ctx.test.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
     await ctx.test.send(.track(.dragEnded(0.30))) { state in
       state.track.norm = 0.3
     }
 
-    await ctx.test.receive(.title(.dragActive(false)))
+    await ctx.test.receive(\.title.dragActive, false)
 
     try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
-    await ctx.test.receive(.delegate(.valueChanged))
-    await ctx.test.receive(.title(.valueDisplayTimerFired))
+    await ctx.test.receive(\.delegate.valueChanged)
+    await ctx.test.receive(\.title.valueDisplayTimerFired)
     await ctx.test.finish()
   }
 
@@ -182,16 +182,16 @@ struct KnobFeatureTests {
 
     #expect(ctx.test.state.value == 36.0)
 
-    await ctx.test.receive(.title(.valueChanged(36, false))) {
+    await ctx.test.receive(\.title.valueChanged) {
       $0.title.value = 36
       $0.title.formattedValue = "36"
     }
 
-    await ctx.test.receive(.delegate(.valueChanged))
+    await ctx.test.receive(\.delegate.valueChanged)
 
     @Dependency(\.continuousClock) var clock
     try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
-    await ctx.test.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.test.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
 
@@ -225,16 +225,16 @@ struct KnobFeatureTests {
       $0.track.norm = 0.3600000000000000
     }
 
-    await ctx.test.receive(.title(.valueChanged(36, false))) {
+    await ctx.test.receive(\.title.valueChanged) {
       $0.title.value = 36
       $0.title.formattedValue = "36"
     }
 
-    await ctx.test.receive(.delegate(.valueChanged))
+    await ctx.test.receive(\.delegate.valueChanged)
 
     @Dependency(\.continuousClock) var clock
     try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
-    await ctx.test.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.test.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
 
@@ -265,36 +265,36 @@ struct KnobFeatureTests {
     let ctx = Context()
     @Dependency(\.continuousClock) var clock
 
-    await ctx.test.send(.accessibilityAdjust(increment: true)) {
+    await ctx.test.send(.accessibilityAdjusted(increment: true)) {
       $0.track.norm = 0.01
     }
-    await ctx.test.receive(.delegate(.valueChanged))
-    await ctx.test.receive(.title(.valueChanged(1, false))) {
+    await ctx.test.receive(\.delegate.valueChanged)
+    await ctx.test.receive(\.title.valueChanged) {
       $0.title.value = 1
       $0.title.formattedValue = "1"
     }
     try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
-    await ctx.test.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.test.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
     #expect(ctx.param.value == 1.0)
 
-    await ctx.test.send(.accessibilityAdjust(increment: false)) {
+    await ctx.test.send(.accessibilityAdjusted(increment: false)) {
       $0.track.norm = 0.0
     }
-    await ctx.test.receive(.delegate(.valueChanged))
-    await ctx.test.receive(.title(.valueChanged(0, false))) {
+    await ctx.test.receive(\.delegate.valueChanged)
+    await ctx.test.receive(\.title.valueChanged) {
       $0.title.value = 0
       $0.title.formattedValue = "0"
     }
     try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
-    await ctx.test.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.test.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
     #expect(ctx.param.value == 0.0)
 
     // Already at the minimum, so nothing changes.
-    await ctx.test.send(.accessibilityAdjust(increment: false))
+    await ctx.test.send(.accessibilityAdjusted(increment: false))
     await ctx.test.finish()
     #expect(ctx.changed[1] == 2)
   }
@@ -302,7 +302,7 @@ struct KnobFeatureTests {
   @MainActor
   @Test func accessibilityEditValue() async throws {
     let ctx = Context()
-    await ctx.test.send(.accessibilityEditValue) {
+    await ctx.test.send(.accessibilityEditedValue) {
       $0.valueEditorInfo = ValueEditorInfo(
         value: "0",
         minimumValue: 0.0,
@@ -316,17 +316,17 @@ struct KnobFeatureTests {
     await ctx.test.send(.editorDismissed("42")) {
       $0.valueEditorInfo = nil
     }
-    await ctx.test.receive(.delegate(.valueChanged))
-    await ctx.test.receive(.title(.valueChanged(42, false))) {
+    await ctx.test.receive(\.delegate.valueChanged)
+    await ctx.test.receive(\.title.valueChanged) {
       $0.title.value = 42
       $0.title.formattedValue = "42"
     }
-    await ctx.test.receive(.track(.valueChanged(42))) {
+    await ctx.test.receive(\.track.valueChanged, 42) {
       $0.track.norm = 0.42
     }
     @Dependency(\.continuousClock) var clock
     try await clock.sleep(for: .milliseconds(Theme.Knob.defaultShowValueDuration))
-    await ctx.test.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.test.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
     await ctx.test.finish()
@@ -338,10 +338,10 @@ struct KnobFeatureTests {
     let ctx = Context()
     // A single tap only reveals the current value -- it must not report a value change.
     await ctx.test.send(.track(.viewTapped(times: 1)))
-    await ctx.test.receive(.title(.valueChanged(0, false))) {
+    await ctx.test.receive(\.title.valueChanged) {
       $0.title.formattedValue = "0"
     }
-    await ctx.test.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.test.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
     await ctx.test.finish()

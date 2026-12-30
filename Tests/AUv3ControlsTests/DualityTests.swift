@@ -69,10 +69,10 @@ struct DualityTests {
     }
 
     ctx.boolParam.setValue(1.0, originator: nil)
-    await ctx.boolStore.receive(.valueChanged(1.0)) { $0.isOn = true }
+    await ctx.boolStore.receive(\.parameterValueChanged, 1.0) { $0.isOn = true }
 
     ctx.boolParam.setValue(0.0, originator: nil)
-    await ctx.boolStore.receive(.valueChanged(0.0)) { $0.isOn = false }
+    await ctx.boolStore.receive(\.parameterValueChanged, 0.0) { $0.isOn = false }
 
     await ctx.boolStore.send(.stopValueObservation) { $0.observerToken = nil }
     await ctx.boolStore.finish()
@@ -92,14 +92,14 @@ struct DualityTests {
     ctx.floatParam.setValue(0.5, originator: nil)
     ctx.floatParam.setValue(1.0, originator: nil)
 
-    await ctx.floatStore.receive(.parameterValueChanged(1.0))
-    await ctx.floatStore.receive(.delegate(.valueChanged))
-    await ctx.floatStore.receive(.title(.valueChanged(1, false))) {
+    await ctx.floatStore.receive(\.parameterValueChanged, 1.0)
+    await ctx.floatStore.receive(\.delegate.valueChanged)
+    await ctx.floatStore.receive(\.title.valueChanged) {
       $0.title.value = 1.0
       $0.title.formattedValue = "1"
     }
 
-    await ctx.floatStore.receive(.track(.valueChanged(1))) {
+    await ctx.floatStore.receive(\.track.valueChanged, 1) {
       $0.track.norm = 0.01
     }
 
@@ -107,45 +107,45 @@ struct DualityTests {
 
     ctx.floatParam.setValue(12.5, originator: nil)
 
-    await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.floatStore.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
 
-    await ctx.floatStore.receive(.parameterValueChanged(12.5))
+    await ctx.floatStore.receive(\.parameterValueChanged, 12.5)
 
     await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
-    await ctx.floatStore.receive(.delegate(.valueChanged))
-    await ctx.floatStore.receive(.title(.valueChanged(12.5, false))) {
+    await ctx.floatStore.receive(\.delegate.valueChanged)
+    await ctx.floatStore.receive(\.title.valueChanged) {
       $0.title.value = 12.5
       $0.title.formattedValue = "12.5"
     }
 
-    await ctx.floatStore.receive(.track(.valueChanged(12.5))) {
+    await ctx.floatStore.receive(\.track.valueChanged, 12.5) {
       $0.track.norm = 0.125
     }
 
     ctx.floatParam.setValue(100.0, originator: nil)
 
-    await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.floatStore.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
 
-    await ctx.floatStore.receive(.parameterValueChanged(100.0))
+    await ctx.floatStore.receive(\.parameterValueChanged, 100.0)
 
     await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
-    await ctx.floatStore.receive(.delegate(.valueChanged))
-    await ctx.floatStore.receive(.title(.valueChanged(100, false))) {
+    await ctx.floatStore.receive(\.delegate.valueChanged)
+    await ctx.floatStore.receive(\.title.valueChanged) {
       $0.title.formattedValue = "100"
       $0.title.value = 100
     }
 
-    await ctx.floatStore.receive(.track(.valueChanged(100))) {
+    await ctx.floatStore.receive(\.track.valueChanged) {
       $0.track.norm = 1
     }
 
-    await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.floatStore.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
 
@@ -165,37 +165,37 @@ struct DualityTests {
 
     await ctx.floatStore.send(.setValue(100.0))
 
-    await ctx.floatStore.receive(.delegate(.valueChanged))
-    await ctx.floatStore.receive(.title(.valueChanged(100, false))) {
+    await ctx.floatStore.receive(\.delegate.valueChanged)
+    await ctx.floatStore.receive(\.title.valueChanged) {
       $0.title.value = 100
       $0.title.formattedValue = "100"
     }
 
-    await ctx.floatStore.receive(.track(.valueChanged(100))) {
+    await ctx.floatStore.receive(\.track.valueChanged, 100) {
       $0.track.norm = 1.0
     }
 
     await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
-    await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.floatStore.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
 
     await ctx.floatStore.send(.setValue(50.0))
 
-    await ctx.floatStore.receive(.delegate(.valueChanged))
-    await ctx.floatStore.receive(.title(.valueChanged(50, false))) {
+    await ctx.floatStore.receive(\.delegate.valueChanged)
+    await ctx.floatStore.receive(\.title.valueChanged) {
       $0.title.value = 50
       $0.title.formattedValue = "50"
     }
 
-    await ctx.floatStore.receive(.track(.valueChanged(50))) {
+    await ctx.floatStore.receive(\.track.valueChanged, 50) {
       $0.track.norm = 0.5
     }
 
     await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
-    await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.floatStore.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
 
@@ -217,13 +217,13 @@ struct DualityTests {
 
     await ctx.floatStore.send(.setValue(1.23))
 
-    await ctx.floatStore.receive(.delegate(.valueChanged))
-    await ctx.floatStore.receive(.title(.valueChanged(1.23, false))) {
+    await ctx.floatStore.receive(\.delegate.valueChanged)
+    await ctx.floatStore.receive(\.title.valueChanged) {
       $0.title.value = 1.23
       $0.title.formattedValue = "1.23"
     }
 
-    await ctx.floatStore.receive(.track(.valueChanged(1.23))) {
+    await ctx.floatStore.receive(\.track.valueChanged, 1.23) {
       $0.track.norm = 0.0123
     }
 
@@ -241,7 +241,7 @@ struct DualityTests {
 
     await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
-    await ctx.floatStore.receive(.title(.valueDisplayTimerFired)) {
+    await ctx.floatStore.receive(\.title.valueDisplayTimerFired) {
       $0.title.formattedValue = ""
     }
 
