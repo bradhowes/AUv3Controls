@@ -57,19 +57,6 @@ struct EnvelopeFeature {
     Scope(state: \.decay, action: \.decay) { KnobFeature() }
     Scope(state: \.sustain, action: \.sustain) { KnobFeature() }
     Scope(state: \.release, action: \.release) { KnobFeature() }
-
-    Reduce { _, action in
-      switch action {
-      case .enabled: return .none
-      case .locked: return .none
-      case .delay: return .none
-      case .attack: return .none
-      case .hold: return .none
-      case .decay: return .none
-      case .sustain: return .none
-      case .release: return .none
-      }
-    }
   }
 }
 

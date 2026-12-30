@@ -1,7 +1,6 @@
 // Copyright © 2025 Brad Howes. All rights reserved.
 
 import AVFoundation
-import Clocks
 import ComposableArchitecture
 import SwiftUI
 
@@ -40,8 +39,7 @@ public struct ToggleFeature {
     }
   }
 
-  public enum Action: BindableAction, Equatable, Sendable {
-    case binding(BindingAction<State>)
+  public enum Action {
     case setValue(Bool)
     case stopValueObservation
     case task
@@ -61,10 +59,8 @@ public struct ToggleFeature {
   }
 
   public var body: some Reducer<State, Action> {
-    BindingReducer()
     Reduce { state, action in
       switch action {
-      case .binding: return .none
       case let .setValue(value): return setValue(&state, value: value)
       case .stopValueObservation: return stopValueObservation(&state)
       case .task: return startValueObservation(&state)
