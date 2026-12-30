@@ -114,9 +114,9 @@ public struct KnobFeature {
 
   public enum Action {
     /// VoiceOver adjustable action -- move the knob value up (`true`) or down (`false`) by ``accessibilityNormStep``.
-    case accessibilityAdjust(increment: Bool)
+    case accessibilityAdjusted(increment: Bool)
     /// VoiceOver custom action -- show the value editor so a new value can be entered.
-    case accessibilityEditValue
+    case accessibilityEditedValue
     case delegate(Delegate)
     case editorDismissed(String?)
     case parameterValueChanged(Double)
@@ -154,8 +154,8 @@ public struct KnobFeature {
     Reduce { state, action in
       log.action("KnobFeature", action)
       return switch action {
-      case .accessibilityAdjust(let increment): accessibilityAdjust(&state, increment: increment)
-      case .accessibilityEditValue: showEditor(&state)
+      case .accessibilityAdjusted(let increment): accessibilityAdjusted(&state, increment: increment)
+      case .accessibilityEditedValue: showEditor(&state)
       case .delegate: .none
       case .editorDismissed(let value): editorDismissed(&state, value: value)
       case .parameterValueChanged(let value): parameterValueChanged(&state, value: value)
@@ -180,7 +180,7 @@ private extension KnobFeature {
    - parameter state the mutable state for the action
    - parameter increment if `true` increase the value, otherwise decrease it
    */
-  func accessibilityAdjust(_ state: inout State, increment: Bool) -> Effect<Action> {
+  func accessibilityAdjusted(_ state: inout State, increment: Bool) -> Effect<Action> {
     let delta = increment ? Self.accessibilityNormStep : -Self.accessibilityNormStep
     let norm = (state.track.norm + delta).clamped(to: 0.0...1.0)
     guard norm != state.track.norm else { return .none }
@@ -367,14 +367,14 @@ public struct KnobView: View {
     .accessibilityAdjustableAction { direction in
       guard enabled else { return }
       switch direction {
-      case .increment: store.send(.accessibilityAdjust(increment: true))
-      case .decrement: store.send(.accessibilityAdjust(increment: false))
+      case .increment: store.send(.accessibilityAdjusted(increment: true))
+      case .decrement: store.send(.accessibilityAdjusted(increment: false))
       @unknown default: break
       }
     }
     .accessibilityAction(named: "Edit Value") {
       guard enabled else { return }
-      store.send(.accessibilityEditValue)
+      store.send(.accessibilityEditedValue)
     }
     .task(id: theme.knob.valueChangeDebounce) {
       await store.send(.startValueObservation(debounceMilliseconds: theme.knob.valueChangeDebounce)).finish()
