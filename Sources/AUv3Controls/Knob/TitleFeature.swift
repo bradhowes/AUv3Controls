@@ -49,9 +49,9 @@ public struct TitleFeature {
     Reduce { state, action in
       switch action {
       case .configure(let theme): configure(&state, theme: theme)
-      case .dragActive(let value): dragActive(&state, value: value)
+      case .dragActive(let value): state.setDragActive(value)
       case .titleTapped: showTitleEffect(state: &state)
-      case let .valueChanged(value, silent): valueChanged(state: &state, value: value, silent: silent)
+      case let .valueChanged(value, silent): state.showValue(value, silently: silent)
       case .valueDisplayTimerFired: showTitleEffect(state: &state)
       }
     }
@@ -68,36 +68,58 @@ private extension TitleFeature {
     return .cancel(id: state.showValueCancelId)
   }
 
-  func dragActive(_ state: inout State, value: Bool) -> Effect<Action> {
-    state.dragActive = value
-    return value ? .none : startTitleTimerEffect(&state)
-  }
-
   func showTitleEffect(state: inout State) -> Effect<Action> {
     if state.knobValueBehavior != .alwaysShow {
       state.formattedValue = state.emptyValue
     }
     return .cancel(id: state.showValueCancelId)
   }
+}
 
-  func startTitleTimerEffect(_ state: inout State) -> Effect<Action> {
+/**
+ Title logic shared between ``TitleFeature`` and its parent ``KnobFeature``. The parent calls these directly on its
+ `title` state rather than sending `.title(...)` actions, which avoids an extra trip through the store. The returned
+ effects belong to the title's domain, so the parent maps them with `.map { .title($0) }`.
+ */
+extension TitleFeature.State {
+
+  /**
+   Record whether a drag is in progress. While dragging, the value stays visible; when the drag ends, the timer that
+   hides the value is started.
+
+   - parameter active: `true` if a drag is in progress
+   - returns: effect to run
+   */
+  mutating func setDragActive(_ active: Bool) -> Effect<TitleFeature.Action> {
+    dragActive = active
+    return active ? .none : startValueDisplayTimer()
+  }
+
+  /**
+   Show a new value. Unless `silently` is set or a drag is in progress, the value is shown only temporarily.
+
+   - parameter newValue: the value to show
+   - parameter silently: if `true` do not start the timer that hides the value
+   - returns: effect to run
+   */
+  mutating func showValue(_ newValue: Double, silently: Bool) -> Effect<TitleFeature.Action> {
+    value = newValue
+    formattedValue = formatter.forDisplay(newValue)
+    return (dragActive || silently) ? .none : startValueDisplayTimer()
+  }
+
+  private func startValueDisplayTimer() -> Effect<TitleFeature.Action> {
     @Dependency(\.continuousClock) var clock
-    guard state.knobValueBehavior == .showWhenChanging else {
-      return .cancel(id: state.showValueCancelId)
+    guard knobValueBehavior == .showWhenChanging else {
+      return .cancel(id: showValueCancelId)
     }
 
-    return .run { [duration = state.showValueMilliseconds] send in
+    return .run { [duration = showValueMilliseconds] send in
       try await clock.sleep(for: .milliseconds(duration))
       if !Task.isCancelled {
         await send(.valueDisplayTimerFired, animation: .linear)
       }
-    }.cancellable(id: state.showValueCancelId, cancelInFlight: true)
-  }
-
-  func valueChanged(state: inout State, value: Double, silent: Bool) -> Effect<Action> {
-    state.value = value
-    state.formattedValue = state.formatter.forDisplay(value)
-    return (state.dragActive || silent) ? .none : startTitleTimerEffect(&state)
+    }.cancellable(id: showValueCancelId, cancelInFlight: true)
   }
 }
 

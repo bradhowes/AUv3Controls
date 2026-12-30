@@ -31,9 +31,7 @@ public struct TrackFeature {
     case dragStarted(Double)
     case dragChanged(Double)
     case dragEnded(Double)
-    case valueChanged(Double)
     case viewTapped(times: Int)
-    case normChanged(Double)
 
     var cause: AUParameterAutomationEventType? {
       switch self {
@@ -49,9 +47,8 @@ public struct TrackFeature {
     Reduce { state, action in
 
       switch action {
-      case let .dragStarted(value), let .dragChanged(value), let .dragEnded(value), let .normChanged(value):
+      case let .dragStarted(value), let .dragChanged(value), let .dragEnded(value):
         return normChanged(&state, norm: value)
-      case let .valueChanged(value): return normChanged(&state, norm: state.normValueTransform.valueToNorm(value))
       case .viewTapped: return .none
       }
     }
@@ -226,23 +223,24 @@ struct TrackViewPreview: PreviewProvider {
     VStack {
       TrackView(store: store)
         .frame(width: 140, height: 140)
+      // The parameter range is 0-100, so these norms map to the values in the button titles.
       Button {
-        store.send(.valueChanged(0.0))
+        store.send(.dragChanged(0.0))
       } label: {
         Text("Goto 0")
       }
       Button {
-        store.send(.valueChanged(40.0))
+        store.send(.dragChanged(0.4))
       } label: {
         Text("Goto 40")
       }
       Button {
-        store.send(.valueChanged(50.0))
+        store.send(.dragChanged(0.5))
       } label: {
         Text("Goto 50")
       }
       Button {
-        store.send(.valueChanged(100.0))
+        store.send(.dragChanged(1.0))
       } label: {
         Text("Goto 100")
       }

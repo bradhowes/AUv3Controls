@@ -191,7 +191,7 @@ private extension KnobFeature {
     return .merge(
       .send(.delegate(.valueChanged)),
       trackValueChanged(state: state, value: value, cause: .value),
-      .send(.title(.valueChanged(value, false)))
+      state.title.showValue(value, silently: false).map { .title($0) }
     )
   }
 
@@ -220,10 +220,19 @@ private extension KnobFeature {
 
   /// Update the knob to show a new value. Does not notify the delegate since the change did not come from the user.
   func parameterValueChanged(_ state: inout State, value: Double) -> Effect<Action> {
-    return .merge(
-      .send(.title(.valueChanged(value, false))),
-      .send(.track(.valueChanged(value)))
-    )
+    showNewValue(&state, value: value, silently: false)
+  }
+
+  /**
+   Update the track and title to show a new value.
+
+   - parameter state the mutable state for the action
+   - parameter value the new value to show
+   - parameter silently if `true` the title does not temporarily reveal the value
+   */
+  func showNewValue(_ state: inout State, value: Double, silently: Bool) -> Effect<Action> {
+    state.track.norm = state.normValueTransform.valueToNorm(value)
+    return state.title.showValue(value, silently: silently).map { .title($0) }
   }
 
   func processTitleAction(_ state: inout State, action: TitleFeature.Action) -> Effect<Action> {
@@ -236,11 +245,9 @@ private extension KnobFeature {
   func processTrackAction(_ state: inout State, action: TrackFeature.Action) -> Effect<Action> {
     let effect: Effect<Action>
     switch action {
-    case .dragStarted: effect = .send(.title(.dragActive(true)))
+    case .dragStarted: effect = state.title.setDragActive(true).map { .title($0) }
     case .dragChanged: effect = showValue(&state)
-    case .dragEnded: effect = .send(.title(.dragActive(false)))
-    case .normChanged(_): effect = .none
-    case .valueChanged(_): effect = .none
+    case .dragEnded: effect = state.title.setDragActive(false).map { .title($0) }
     case .viewTapped(let taps):
       if taps == 1 {
         effect = showValue(&state)
@@ -251,8 +258,7 @@ private extension KnobFeature {
       }
     }
 
-    // Only drag actions originate a value change here. Taps do not change the value, and `.valueChanged` /
-    // `.normChanged` are the result of a change that has already been reported (e.g. by `parameterValueChanged`).
+    // Only drag actions change the value here. Taps only reveal the value or open the editor.
     guard let cause = action.cause else { return effect }
 
     let value = state.normValueTransform.normToValue(state.track.norm)
@@ -268,10 +274,7 @@ private extension KnobFeature {
        let parameter = state.parameter {
       parameter.setValue(AUValue(value), originator: observerToken, atHostTime: 0, eventType: .value)
     }
-    return silently ? .merge(
-      .send(.title(.valueChanged(value, true))),
-      .send(.track(.valueChanged(value)))
-    ) : parameterValueChanged(&state, value: value)
+    return showNewValue(&state, value: value, silently: silently)
   }
 
   func showEditor(_ state: inout State) -> Effect<Action> {
@@ -290,7 +293,7 @@ private extension KnobFeature {
 
   func showValue(_ state: inout State) -> Effect<Action> {
     let value = state.normValueTransform.normToValue(state.track.norm)
-    return .send(.title(.valueChanged(value, false)))
+    return state.title.showValue(value, silently: false).map { .title($0) }
   }
 
   func startValueObservation(_ state: inout State, debounceMilliseconds: Int) -> Effect<Action> {
