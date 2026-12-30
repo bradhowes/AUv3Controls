@@ -129,6 +129,8 @@ public struct KnobFeature {
 
     @CasePathable
     public enum Delegate: Sendable {
+      /// The user changed the value (drag, value editor, or VoiceOver). Not sent for changes made via `setValue`,
+      /// `setValueSilently`, or by the host/automation changing the `AUParameter`.
       case valueChanged
     }
   }
@@ -208,6 +210,7 @@ private extension KnobFeature {
        let editorValue = state.formatter.parse(value) {
       let newValue = state.normValueTransform.normToValue(state.normValueTransform.valueToNorm(editorValue))
       return .merge(
+        .send(.delegate(.valueChanged)),
         trackValueChanged(state: state, value: newValue, cause: .value),
         parameterValueChanged(&state, value: newValue)
       )
@@ -215,9 +218,9 @@ private extension KnobFeature {
     return .none
   }
 
+  /// Update the knob to show a new value. Does not notify the delegate since the change did not come from the user.
   func parameterValueChanged(_ state: inout State, value: Double) -> Effect<Action> {
     return .merge(
-      .send(.delegate(.valueChanged)),
       .send(.title(.valueChanged(value, false))),
       .send(.track(.valueChanged(value)))
     )

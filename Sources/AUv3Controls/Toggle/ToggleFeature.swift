@@ -49,6 +49,8 @@ public struct ToggleFeature {
 
     @CasePathable
     public enum Delegate: Sendable {
+      /// The user tapped the toggle. Not sent for changes made via `setValue` or by the host/automation changing the
+      /// `AUParameter`.
       case valueChanged
     }
   }

@@ -93,7 +93,6 @@ struct DualityTests {
     ctx.floatParam.setValue(1.0, originator: nil)
 
     await ctx.floatStore.receive(\.parameterValueChanged, 1.0)
-    await ctx.floatStore.receive(\.delegate.valueChanged)
     await ctx.floatStore.receive(\.title.valueChanged) {
       $0.title.value = 1.0
       $0.title.formattedValue = "1"
@@ -115,7 +114,6 @@ struct DualityTests {
 
     await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
-    await ctx.floatStore.receive(\.delegate.valueChanged)
     await ctx.floatStore.receive(\.title.valueChanged) {
       $0.title.value = 12.5
       $0.title.formattedValue = "12.5"
@@ -135,7 +133,6 @@ struct DualityTests {
 
     await ctx.clock.advance(by: .milliseconds(Theme.Knob.defaultShowValueDuration))
 
-    await ctx.floatStore.receive(\.delegate.valueChanged)
     await ctx.floatStore.receive(\.title.valueChanged) {
       $0.title.formattedValue = "100"
       $0.title.value = 100
@@ -165,7 +162,6 @@ struct DualityTests {
 
     await ctx.floatStore.send(.setValue(100.0))
 
-    await ctx.floatStore.receive(\.delegate.valueChanged)
     await ctx.floatStore.receive(\.title.valueChanged) {
       $0.title.value = 100
       $0.title.formattedValue = "100"
@@ -183,7 +179,6 @@ struct DualityTests {
 
     await ctx.floatStore.send(.setValue(50.0))
 
-    await ctx.floatStore.receive(\.delegate.valueChanged)
     await ctx.floatStore.receive(\.title.valueChanged) {
       $0.title.value = 50
       $0.title.formattedValue = "50"
@@ -217,7 +212,6 @@ struct DualityTests {
 
     await ctx.floatStore.send(.setValue(1.23))
 
-    await ctx.floatStore.receive(\.delegate.valueChanged)
     await ctx.floatStore.receive(\.title.valueChanged) {
       $0.title.value = 1.23
       $0.title.formattedValue = "1.23"
