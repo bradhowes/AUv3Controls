@@ -1,4 +1,4 @@
-// Copyright © 2025 Brad Howes. All rights reserved.
+// Copyright © 2025, 2026 Brad Howes. All rights reserved.
 
 import ComposableArchitecture
 import SwiftUI
@@ -11,7 +11,6 @@ extension View {
     title: String,
     store: StoreOf<KnobFeature>,
   ) -> some View {
-    let _ = print("-- knobValueEditor - \(title)")
 #if os(macOS)
     modifier(NativeValueEditor(theme: theme, title: title, store: store))
 #endif
