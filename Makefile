@@ -94,6 +94,9 @@ docs:
 		--disable-indexing \
 		--transform-for-static-hosting \
 		--hosting-base-path AUv3Controls \
+		--experimental-transform-for-static-hosting-with-content \
+		--fallback-display-name AUv3Controls \
+		--fallback-bundle-identifier com.braysoft.AUv3Controls \
 		--output-path ./docs
 
 clean:
