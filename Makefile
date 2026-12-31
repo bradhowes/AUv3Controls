@@ -100,10 +100,9 @@ docs:
 		--fallback-display-name AUv3Controls \
 		--fallback-bundle-identifier com.braysoft.AUv3Controls \
 		--output-path "$(DOCS)/site"
-	cp Docs/redirect.html "$(DOCS)/site/index.html"
+	cp "$(PWD)/Docs/redirect.html" "$(DOCS)/site/index.html"
 
 clean:
-	rm -rf "$(PWD)/.DerivedData-macOS" "$(PWD)/.DerivedData-iOS" "$(PWD)/.DerivedData-tvOS" "$(WORKSPACE)" \
-	"$(PWD)/docs"
+	rm -rf "$(PWD)/.DerivedData-macOS" "$(PWD)/.DerivedData-iOS" "$(PWD)/.DerivedData-tvOS" "$(WORKSPACE)"
 
 .PHONY: docs test test-iOS test-macOS test-tvOS coverage-iOS coverage-macOS coverage-tvOS percentage-iOS percentage-macOS percentage-tvOS lint
