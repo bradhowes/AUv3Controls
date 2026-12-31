@@ -43,15 +43,28 @@ jobs:
         label: Coverage
         message: ${{ env.PERCENTAGE }}
         color: success
-
-    - name: Generate DocC documentation
+    - name: Build documentation
       run: make docs
-    - name: Redirect site root to documentation
-      run: |
-        echo '<!DOCTYPE html><meta http-equiv="refresh" content="0; url=documentation/auv3controls/">' > docs/index.html
-    - name: Configure Pages
-      uses: actions/configure-pages@v5
-    - name: Upload Pages artifact
-      uses: actions/upload-pages-artifact@v3
+    - name: Upload documentation site
+      uses: actions/upload-pages-artifact@v5
       with:
-        path: docs
+        path: ${{ github.workspace }}/.docs/site
+        include-hidden-files: true
+
+  deploy-docs:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}documentation/auv3controls/
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v5

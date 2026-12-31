@@ -11,6 +11,7 @@ BUILD_FLAGS = -skipMacroValidation \
 	      -collect-test-diagnostics never \
 	      -scheme $(SCHEME) \
 	      -clonedSourcePackagesDirPath "$(WORKSPACE)"
+DOCS = $(PWD)/.docs
 
 ifeq ($(GITHUB_ENV),)
 XCB = | xcbeautify --renderer github-actions
@@ -87,8 +88,9 @@ lint: clean
 	@if command -v swiftlint; then swiftlint; fi
 
 docs:
-	rm -rf "$(PWD)/docs"
-	swift package --allow-writing-to-directory ./docs \
+	-rm -rf "$(DOCS)"
+	-mkdir -p "$(DOCS)"
+	swift package --allow-writing-to-directory $(DOCS) \
 		generate-documentation \
 		--target AUv3Controls \
 		--disable-indexing \
@@ -97,7 +99,8 @@ docs:
 		--experimental-transform-for-static-hosting-with-content \
 		--fallback-display-name AUv3Controls \
 		--fallback-bundle-identifier com.braysoft.AUv3Controls \
-		--output-path ./docs
+		--output-path "$(DOCS)/site"
+	cp Docs/redirect.html "$(DOCS)/site/index.html"
 
 clean:
 	rm -rf "$(PWD)/.DerivedData-macOS" "$(PWD)/.DerivedData-iOS" "$(PWD)/.DerivedData-tvOS" "$(WORKSPACE)" \
