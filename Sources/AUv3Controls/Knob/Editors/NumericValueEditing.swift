@@ -32,7 +32,7 @@ public struct NumericValueEditing: ViewModifier {
       }
   }
 
-  static func validate(
+  static nonisolated func validate(
     valueEditorInfo: ValueEditorInfo?,
     oldValue: String,
     newValue: String,

@@ -5,7 +5,6 @@ import Testing
 
 struct NumericValueEditingTests {
 
-  @MainActor
   @Test
   func validateWithNilValueEditorInfo() {
     var error = ""
@@ -17,15 +16,16 @@ struct NumericValueEditingTests {
     ) == "123.45" )
   }
 
-  @MainActor
-  @Test func validateWIthInvalidCharacter() async throws {
+  @Test
+  func validateWIthInvalidCharacter() async throws {
     let vei = ValueEditorInfo.init(
       value: "0.0",
       minimumValue: -10.0,
       maximumValue:  10.0,
       formatter: .general(),
       decimalAllowed: .allowed,
-      signAllowed: .allowed
+      signAllowed: .allowed,
+      locale: .testing
     )
     var error = ""
     #expect(NumericValueEditing.validate(
@@ -36,15 +36,16 @@ struct NumericValueEditingTests {
     ) == "0.0" )
   }
 
-  @MainActor
-  @Test func validateWIthTooSmallValue() async throws {
+  @Test
+  func validateWIthTooSmallValue() async throws {
     let vei = ValueEditorInfo.init(
       value: "0.0",
       minimumValue: -10.0,
       maximumValue:  10.0,
       formatter: .general(),
       decimalAllowed: .allowed,
-      signAllowed: .allowed
+      signAllowed: .allowed,
+      locale: .testing
     )
     var error = ""
     #expect(NumericValueEditing.validate(
@@ -56,15 +57,16 @@ struct NumericValueEditingTests {
     #expect(error == "Too small")
   }
 
-  @MainActor
-  @Test func validateWIthTooLargeValue() async throws {
+  @Test
+  func validateWIthTooLargeValue() async throws {
     let vei = ValueEditorInfo.init(
       value: "0.0",
       minimumValue: -10.0,
       maximumValue:  10.0,
       formatter: .general(),
       decimalAllowed: .allowed,
-      signAllowed: .allowed
+      signAllowed: .allowed,
+      locale: .testing
     )
     var error = ""
     #expect(NumericValueEditing.validate(
@@ -76,15 +78,16 @@ struct NumericValueEditingTests {
     #expect(error == "Too large")
   }
 
-  @MainActor
-  @Test func validateWIthValidValue() async throws {
+  @Test
+  func validateWIthValidValue() async throws {
     let vei = ValueEditorInfo.init(
       value: "0.0",
       minimumValue: -10.0,
       maximumValue:  10.0,
       formatter: .general(),
       decimalAllowed: .allowed,
-      signAllowed: .allowed
+      signAllowed: .allowed,
+      locale: .testing
     )
     var error = ""
     #expect(NumericValueEditing.validate(
@@ -92,7 +95,7 @@ struct NumericValueEditingTests {
       oldValue: "0.0",
       newValue: "0.01",
       error: &error
-    ) == "0.0" )
+    ) == "0.01" )
     #expect(error == "")
   }
 }
